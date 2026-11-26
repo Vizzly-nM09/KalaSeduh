@@ -1,0 +1,19 @@
+KalaSeduh
+Copyright (c) 2026 Vizzly-nM09
+
+This project is built on the Expo React Native template.
+
+Expo template portions:
+Copyright (c) 2015-present 650 Industries, Inc. (aka Expo)
+Licensed under the MIT License.
+
+Third-party dependencies retain their own licenses. See package.json and the
+license files distributed with each package.
+
+The five recipe photos in assets/images/recipes/ are licensed for use in this
+project by the project owner and are not covered by the MIT License. See
+ASSETS.md for details.
+
+The KalaSeduh brand mark, app icon, adaptive icon layers, splash image, and
+favicon are original assets created for this project and are covered by the
+project MIT License.
