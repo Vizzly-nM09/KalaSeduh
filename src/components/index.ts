@@ -18,6 +18,8 @@ export { IngredientRow } from './IngredientRow';
 export type { IngredientRowProps } from './IngredientRow';
 export { RecipeCard } from './RecipeCard';
 export type { RecipeCardProps } from './RecipeCard';
+export { RecipeForm } from './RecipeForm';
+export type { RecipeFormProps } from './RecipeForm';
 export { SearchInput } from './SearchInput';
 export type { SearchInputProps } from './SearchInput';
 export { StepItem } from './StepItem';

@@ -5,14 +5,6 @@ import { IngredientEditor } from '@/components/IngredientEditor';
 import { colors } from '@/constants/theme';
 import type { Ingredient } from '@/types';
 
-jest.mock('lucide-react-native', () => {
-  function MockIcon() {
-    return null;
-  }
-
-  return { Plus: MockIcon, X: MockIcon };
-});
-
 const INGREDIENTS: Ingredient[] = [
   { name: 'Espresso', amount: '30 ml' },
   { name: 'Susu', amount: '150 ml' },

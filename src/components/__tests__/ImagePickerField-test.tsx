@@ -5,20 +5,6 @@ import { ImagePickerField } from '@/components/ImagePickerField';
 import { colors } from '@/constants/theme';
 import type { ImagePickerFieldProps } from '@/components/ImagePickerField';
 
-jest.mock('react-native-reanimated', () => {
-  const { View } = jest.requireActual('react-native');
-  const fadeIn = {
-    duration: () => fadeIn,
-  };
-
-  return {
-    __esModule: true,
-    default: { View },
-    FadeIn: fadeIn,
-    useReducedMotion: () => false,
-  };
-});
-
 const IMAGE = { uri: 'file:///recipe.jpg' };
 
 function renderField(overrides: Partial<ImagePickerFieldProps> = {}) {
