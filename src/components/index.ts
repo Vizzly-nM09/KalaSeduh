@@ -1,5 +1,7 @@
 export { CategoryPicker } from './CategoryPicker';
 export type { CategoryPickerProps } from './CategoryPicker';
+export { AddFab } from './AddFab';
+export type { AddFabProps } from './AddFab';
 export { CategoryPill } from './CategoryPill';
 export type { CategoryPillProps } from './CategoryPill';
 export { EmptyState } from './EmptyState';
