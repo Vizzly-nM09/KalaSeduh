@@ -24,10 +24,13 @@ export function RecipeCard({ recipe, onPress, compact = false }: RecipeCardProps
         style={[styles.thumbnail, compact && styles.thumbnailCompact]}
         contentFit="cover"
         accessibilityLabel={`Foto ${recipe.title}`}
+        testID="recipe-card-image"
       />
       <View style={styles.content}>
         <Text style={styles.title}>{recipe.title}</Text>
-        <Text style={styles.flavorNotes}>{recipe.flavorNotes}</Text>
+        {recipe.flavorNotes.trim() ? (
+          <Text style={styles.flavorNotes}>{recipe.flavorNotes}</Text>
+        ) : null}
         <View style={styles.metaRow}>
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{recipe.specs.coffeeWeight}</Text>
@@ -100,6 +103,7 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
 });
 

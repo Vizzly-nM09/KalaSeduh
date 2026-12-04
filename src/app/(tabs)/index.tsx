@@ -1,12 +1,19 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, {
+  FadeInDown,
+  FadeOut,
+  LinearTransition,
+  useReducedMotion,
+} from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CategoryPill, EmptyState, RecipeCard, SearchInput } from '@/components';
-import { colors, spacing, typography } from '@/constants/theme';
-import { RECIPE_CATEGORIES, RECIPES_DATA } from '@/data/recipes';
+import { AddFab, CategoryPill, EmptyState, RecipeCard, SearchInput } from '@/components';
+import { colors, radius, spacing, typography } from '@/constants/theme';
+import { RECIPE_CATEGORIES } from '@/data/recipes';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { useAppData } from '@/providers/AppDataProvider';
 import type { Recipe, RecipeCategory } from '@/types';
 
 function ListSeparator() {
@@ -15,6 +22,8 @@ function ListSeparator() {
 
 export default function RecipesScreen() {
   const router = useRouter();
+  const { recipes, loadError } = useAppData();
+  const reducedMotion = useReducedMotion();
   const {
     columns,
     horizontalPadding,
@@ -32,7 +41,7 @@ export default function RecipesScreen() {
   const filteredRecipes = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return RECIPES_DATA.filter((recipe) => {
+    return recipes.filter((recipe) => {
       const matchesCategory =
         selectedCategory === 'Semua' || recipe.category === selectedCategory;
 
@@ -46,13 +55,14 @@ export default function RecipesScreen() {
 
       const matchesTitle = recipe.title.toLowerCase().includes(query);
       const matchesNotes = recipe.flavorNotes.toLowerCase().includes(query);
+      const matchesDescription = recipe.description.toLowerCase().includes(query);
       const matchesIngredients = recipe.ingredients.some((ingredient) =>
         ingredient.name.toLowerCase().includes(query)
       );
 
-      return matchesTitle || matchesNotes || matchesIngredients;
+      return matchesTitle || matchesNotes || matchesDescription || matchesIngredients;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [recipes, searchQuery, selectedCategory]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -76,6 +86,14 @@ export default function RecipesScreen() {
           { maxWidth: maxContentWidth, paddingHorizontal: horizontalPadding },
         ]}
       >
+        {loadError ? (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorText}>
+              Data lokal tidak bisa dimuat. Menggunakan data bawaan.
+            </Text>
+          </View>
+        ) : null}
+
         <View style={styles.header}>
           <Text style={styles.greeting}>Mau meracik apa hari ini?</Text>
           <Text
@@ -132,13 +150,18 @@ export default function RecipesScreen() {
         keyExtractor={(item) => item.id}
         columnWrapperStyle={columns > 1 ? styles.columnWrapper : undefined}
         renderItem={({ item }) => (
-          <View style={cardWidth ? { width: cardWidth } : undefined}>
+          <Animated.View
+            style={cardWidth ? { width: cardWidth } : undefined}
+            entering={reducedMotion ? undefined : FadeInDown.duration(220)}
+            exiting={reducedMotion ? undefined : FadeOut.duration(160)}
+            layout={reducedMotion ? undefined : LinearTransition.duration(220)}
+          >
             <RecipeCard
               recipe={item}
               compact={isCompactPhone}
               onPress={() => handleOpenRecipe(item)}
             />
-          </View>
+          </Animated.View>
         )}
         contentContainerStyle={[
           filteredRecipes.length === 0 ? styles.emptyListContent : styles.listContent,
@@ -149,14 +172,29 @@ export default function RecipesScreen() {
         keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
-          <EmptyState
-            icon="recipe"
-            title="Racikan tidak ditemukan"
-            description="Coba kata kunci lain atau ubah filter kategori."
-            actionLabel="Reset Pencarian"
-            onAction={handleResetFilters}
-          />
+          recipes.length === 0 ? (
+            <EmptyState
+              icon="recipe"
+              title="Belum ada racikan"
+              description="Tambahkan racikan kopi pertamamu."
+              actionLabel="Tambah Racikan"
+              onAction={() => router.push('/recipe/form')}
+            />
+          ) : (
+            <EmptyState
+              icon="recipe"
+              title="Racikan tidak ditemukan"
+              description="Coba kata kunci lain atau ubah filter kategori."
+              actionLabel="Reset Pencarian"
+              onAction={handleResetFilters}
+            />
+          )
         }
+      />
+
+      <AddFab
+        accessibilityLabel="Tambah racikan"
+        onPress={() => router.push('/recipe/form')}
       />
     </SafeAreaView>
   );
@@ -173,6 +211,19 @@ const styles = StyleSheet.create({
     paddingTop: spacing.lg,
     paddingBottom: spacing.md,
     gap: spacing.lg,
+  },
+  errorBanner: {
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  errorText: {
+    fontFamily: typography.body.fontFamily,
+    fontSize: 13,
+    lineHeight: 18,
+    color: colors.danger,
   },
   header: {
     gap: spacing.xs,
@@ -202,13 +253,14 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
     paddingTop: spacing.xs,
-    paddingBottom: spacing.xxxl,
+    paddingBottom: spacing.xxxl + 64,
   },
   emptyListContent: {
     flexGrow: 1,
     width: '100%',
     alignSelf: 'center',
     justifyContent: 'center',
+    paddingBottom: spacing.xxxl + 64,
   },
   separator: {
     height: spacing.md,
