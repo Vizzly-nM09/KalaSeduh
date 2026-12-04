@@ -1,7 +1,13 @@
+export { CategoryPicker } from './CategoryPicker';
+export type { CategoryPickerProps } from './CategoryPicker';
 export { CategoryPill } from './CategoryPill';
 export type { CategoryPillProps } from './CategoryPill';
 export { EmptyState } from './EmptyState';
 export type { EmptyStateProps } from './EmptyState';
+export { FormField } from './FormField';
+export type { FormFieldProps } from './FormField';
+export { FormHeader } from './FormHeader';
+export type { FormHeaderProps } from './FormHeader';
 export { GlossaryCard } from './GlossaryCard';
 export type { GlossaryCardProps } from './GlossaryCard';
 export { IngredientRow } from './IngredientRow';
