@@ -30,6 +30,14 @@ export default function RecipeFormScreen() {
   const recipe = id ? recipes.find((item) => item.id === id) : undefined;
   const isResolvingRecipe = Boolean(id) && isLoading;
 
+  const closeForm = () => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace('/');
+    }
+  };
+
   const handleSubmit = async (
     values: RecipeFormValues,
     pendingImageUri: string | undefined,
@@ -63,7 +71,7 @@ export default function RecipeFormScreen() {
         await deleteRecipeImage(recipe.imageUri).catch(() => {});
       }
 
-      router.back();
+      closeForm();
     } catch (error) {
       if (newImageUri) {
         await deleteRecipeImage(newImageUri).catch(() => {});
@@ -96,7 +104,7 @@ export default function RecipeFormScreen() {
             title="Racikan tidak ditemukan"
             description="Racikan ini tidak tersedia atau sudah dihapus."
             actionLabel="Kembali"
-            onAction={() => router.back()}
+            onAction={closeForm}
           />
         </View>
       </SafeAreaView>
@@ -114,7 +122,7 @@ export default function RecipeFormScreen() {
         }
         hasCustomImage={Boolean(recipe?.imageUri)}
         isSaving={isSaving}
-        onCancel={() => router.back()}
+        onCancel={closeForm}
         onPickImage={pickRecipeImage}
         onSubmit={handleSubmit}
       />
