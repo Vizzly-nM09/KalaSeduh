@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { getRecipeImage } from '@/data/recipeImages';
 import type { Recipe } from '@/types';
 
 export interface RecipeCardProps {
@@ -19,7 +20,7 @@ export function RecipeCard({ recipe, onPress, compact = false }: RecipeCardProps
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <Image
-        source={recipe.image}
+        source={getRecipeImage(recipe)}
         style={[styles.thumbnail, compact && styles.thumbnailCompact]}
         contentFit="cover"
         accessibilityLabel={`Foto ${recipe.title}`}

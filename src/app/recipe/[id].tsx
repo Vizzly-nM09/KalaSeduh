@@ -6,6 +6,7 @@ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { EmptyState, IngredientRow, StepItem } from '@/components';
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { getRecipeImage } from '@/data/recipeImages';
 import { RECIPES_DATA } from '@/data/recipes';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
 
@@ -52,7 +53,7 @@ export default function RecipeDetailScreen() {
   const heroBlock = (
     <View style={styles.heroContainer}>
       <Image
-        source={recipe.image}
+        source={getRecipeImage(recipe)}
         style={[
           styles.heroImage,
           { height: heroHeight },
