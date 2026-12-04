@@ -76,6 +76,7 @@ function RootNavigator() {
         <Stack.Screen name="recipe/[id]" />
         <Stack.Screen name="recipe/form" options={{ presentation: 'modal' }} />
         <Stack.Screen name="glossary/form" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="glossary/[id]" />
       </Stack>
       <StatusBar style="dark" />
     </>
