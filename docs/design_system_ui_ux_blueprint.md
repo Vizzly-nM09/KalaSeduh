@@ -21,6 +21,7 @@ Dokumen ini menjadi acuan visual, arsitektur tampilan, dan referensi komponen un
 | **Accent Strong** | `accentStrong` | `#A34F25` | Chip aktif, label tab aktif, dan teks takaran. Rasio 5.67:1 di atas putih dan 4.81:1 di atas `surfaceSecondary`. |
 | **Border / Divider** | `border` | `#E4DDD3` | Garis tepi kartu dan divider. |
 | **Input Border** | `inputBorder` | `#8A786C` | Garis tepi search input. Rasio 4.21:1 di atas putih agar boundary kontrol tetap terlihat. |
+| **Danger** | `danger` | `#A33A2A` | Aksi hapus dan pesan error. Rasio 6.57:1 di atas putih, 6.15:1 di atas cream, dan 5.57:1 di atas `surfaceSecondary`. |
 | **Tab Inactive** | `tabInactive` | `#7A6A5E` | Label dan ikon tab tidak aktif. Rasio 5.18:1 di atas putih dan 4.85:1 di atas cream. |
 | **On Accent** | `onAccent` | `#FFFFFF` | Teks di atas `accentStrong`. |
 
@@ -81,7 +82,40 @@ Gunakan font dari paket `@expo-google-fonts` dan muat hanya weight yang dipakai.
 - **Header:** judul "Kamus & Panduan" dan subjudul "Referensi istilah seduh & takaran dasar".
 - **Search Bar:** sama dengan halaman Racikan.
 - **Filter:** *Semua*, *Istilah Seduh*, *Ukuran Gilingan*, *Konversi Takaran*.
-- **Kartu Istilah:** term `16px` Bold, badge kategori `12px`, dan definisi `14px` / `22px`. Kartu putih, border `1px #E4DDD3`, radius `12px`.
+- **Kartu Istilah:** term `16px` Bold, badge kategori `12px`, dan definisi `14px` / `22px`. Kartu putih, border `1px #E4DDD3`, radius `12px`. Kartu dapat ditekan dan membuka halaman detail.
+- **FAB:** tombol tambah `56x56px` di kanan bawah, latar `#A34F25`, ikon putih, shadow ringan, label aksesibilitas "Tambah istilah".
+
+### E. Layar Form Racikan (Modal)
+
+- **Header:** tombol Batal dan Simpan, judul "Tambah Racikan" atau "Edit Racikan".
+- **Foto Minuman (opsional):** preview `4:3`, tombol pilih/ganti, dan hapus jika ada foto pengguna. Di web, tampilkan catatan bahwa upload tersedia di aplikasi mobile.
+- **Info Dasar:** Judul, Ringkasan, Kategori.
+- **Spesifikasi:** Kopi (gr), Suhu, Gilingan, Takaran (ml).
+- **Profil Rasa (opsional)** dan **Bahan (opsional)** dengan baris nama dan takaran.
+- **Cara Meracik:** multiline, satu langkah per baris.
+- **Validasi:** error inline dengan `danger`, border error, dan live region. Tombol Simpan nonaktif saat menyimpan.
+- **Batal dengan perubahan:** konfirmasi "Buang perubahan?".
+
+### F. Layar Detail Kamus (Stack Screen)
+
+- **Top Bar:** back, edit, dan hapus, masing-masing `44x44px`.
+- **Konten:** ikon buku, badge kategori, istilah `24px` Lora Bold, dan definisi `14px` / `22px`.
+- **Hapus:** konfirmasi native, lalu kembali ke kamus.
+- **ID tidak valid:** empty state dengan tombol "Kembali ke Kamus".
+
+### G. Layar Form Kamus (Modal)
+
+- **Header:** Batal dan Simpan.
+- **Field:** Istilah, Definisi multiline, dan Kategori.
+- **Validasi:** istilah dan definisi wajib, error inline, dan konfirmasi batal jika ada perubahan.
+
+### H. FAB dan Motion
+
+- **FAB Racikan:** label "Tambah racikan", tombol `56x56px` di kanan bawah.
+- **List motion:** item masuk dengan fade/slide `220ms`, keluar `160ms`, dan layout transition `220ms`.
+- **Pressed state:** kartu dan FAB mengecil sedikit (`0.96` sampai `0.985`).
+- **Reduced motion:** semua animasi list dan FAB dilewati saat `useReducedMotion()` aktif.
+- **Form:** modal presentation dengan transisi native.
 
 ## 5. Komponen UI Utama
 
@@ -90,12 +124,22 @@ Gunakan font dari paket `@expo-google-fonts` dan muat hanya weight yang dipakai.
 3. `SearchInput.tsx`: input pencarian dengan ikon dan tombol clear.
 4. `IngredientRow.tsx`: baris nama bahan dan takaran.
 5. `StepItem.tsx`: langkah pembuatan dengan nomor urut.
-6. `GlossaryCard.tsx`: kartu istilah kamus.
+6. `GlossaryCard.tsx`: kartu istilah kamus yang dapat ditekan.
 7. `EmptyState.tsx`: tampilan kosong dengan ikon, pesan, dan tombol reset.
+8. `FormField.tsx`: label, input, fokus, dan error inline.
+9. `FormHeader.tsx`: header modal dengan Batal dan Simpan.
+10. `CategoryPicker.tsx`: pemilih kategori berbasis chip.
+11. `IngredientEditor.tsx`: baris bahan dinamis.
+12. `ImagePickerField.tsx`: preview foto, pilih, dan hapus.
+13. `RecipeForm.tsx`: form racikan lengkap.
+14. `GlossaryForm.tsx`: form istilah.
+15. `AddFab.tsx`: tombol tambah mengambang.
 
-## 6. Data Statis
+## 6. Data Lokal
 
-Skema tipe berada di `src/types/index.ts`. Data berada di `src/data/recipes.ts` dan `src/data/glossary.ts`. Semua gambar racikan berada di `assets/images/recipes/` dan diimpor dengan `require()`.
+Skema tipe berada di `src/types/index.ts`. Data seed berada di `src/data/recipes.ts` dan `src/data/glossary.ts`. Data pengguna dibaca lewat `src/providers/AppDataProvider.tsx` dan disimpan di AsyncStorage oleh `src/storage/`.
+
+Gambar seed berada di `assets/images/recipes/` dan diimpor dengan `require()`. Foto pengguna disalin ke document directory dan disimpan sebagai `imageUri`. Jika tidak ada foto, tampilkan `assets/images/recipes/placeholder.png`.
 
 Field `temperature` dapat berisi suhu air seduh (contoh `92°C`) atau suhu sajian (contoh `Dingin`). Label UI memakai "Suhu" untuk kedua kasus.
 
@@ -105,6 +149,7 @@ Field `temperature` dapat berisi suhu air seduh (contoh `92°C`) atau suhu sajia
 - Target sentuh minimal `44x44 pt`.
 - Teks memenuhi WCAG AA: 4.5:1 untuk teks normal dan 3:1 untuk teks besar.
 - Tombol ikon memiliki `accessibilityLabel`.
-- Setiap layar data memiliki empty state.
-- Deep link ke detail tidak boleh berakhir di jalan buntu.
-- Tidak ada animasi dekoratif; interaksi memakai feedback pressed dan perubahan warna.
+- Setiap layar data memiliki empty state, loading state, dan penanganan error penyimpanan lokal.
+- Deep link ke detail dan form tidak boleh berakhir di jalan buntu.
+- `useReducedMotion` mematikan animasi list dan FAB.
+- Animasi hanya untuk feedback, transisi, dan perubahan list; tidak ada parallax atau gerakan terus-menerus.

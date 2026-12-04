@@ -62,6 +62,8 @@ Dokumen ini menjadi acuan tata letak, hierarki komponen, dan aturan spacing untu
   - Teks utama: "Racikan tidak ditemukan" (`16px`, SemiBold).
   - Subteks: "Coba kata kunci lain atau ubah filter kategori."
   - Tombol sekunder: "Reset Pencarian".
+- **Empty State (belum ada data):** "Belum ada racikan" dengan tombol "Tambah Racikan".
+- **FAB:** tombol tambah `56x56px` di kanan bawah, label "Tambah racikan".
 
 ## 4. Layar 2: Halaman Detail Racikan (Stack Screen)
 
@@ -140,5 +142,76 @@ Dokumen ini menjadi acuan tata letak, hierarki komponen, dan aturan spacing untu
 
 - **Pencarian:** mencocokkan term dan definition secara real-time.
 - **Filter:** Semua, Istilah Seduh, Ukuran Gilingan, Konversi Takaran.
-- **Empty State:** "Istilah tidak ditemukan" dengan tombol "Reset Pencarian".
+- **Empty State (pencarian):** "Istilah tidak ditemukan" dengan tombol "Reset Pencarian".
+- **Empty State (belum ada data):** "Belum ada istilah" dengan tombol "Tambah Istilah".
+- **Kartu:** dapat ditekan untuk membuka detail istilah.
+- **FAB:** tombol tambah `56x56px` di kanan bawah, label "Tambah istilah".
 - **State pencarian:** tetap tersimpan saat pengguna pindah tab atau kembali dari detail.
+
+## 6. Form Racikan (Modal)
+
+```text
++------------------------------------------+
+| Batal        Tambah Racikan       Simpan |
++------------------------------------------+
+| [ Preview Foto 4:3 ]                     |
+| [ Pilih Foto ]  [ Hapus Foto ]           |
+|                                          |
+| Judul                                    |
+| Ringkasan                                |
+| Kategori: [Espresso] [Manual] [Susu] ... |
+|                                          |
+| Kopi (gr)        Suhu                    |
+| Gilingan         Takaran (ml)            |
+|                                          |
+| Profil Rasa (opsional)                   |
+| Bahan (opsional)  [+ Tambah Bahan]       |
+| [ Nama bahan ] [ Takaran ] [x]           |
+|                                          |
+| Cara Meracik                             |
+| [ Satu langkah per baris               ] |
++------------------------------------------+
+```
+
+- **Validasi:** judul, ringkasan, kopi, suhu, gilingan, takaran, dan minimal satu langkah wajib. Bahan harus lengkap atau kosong.
+- **Foto:** opsional; preview menampilkan foto baru, foto tersimpan, atau placeholder.
+- **Batal dengan perubahan:** konfirmasi "Buang perubahan?".
+
+## 7. Detail Kamus (Stack Screen)
+
+```text
++------------------------------------------+
+| [←]                          [✎] [🗑]    |
+|                                          |
+|              [ 📖 ]                      |
+|         [Istilah Seduh]                  |
+|              Ristretto                   |
+| Ekstraksi espresso yang dihentikan ...   |
++------------------------------------------+
+```
+
+- **Top bar:** back, edit, dan hapus `44x44px`.
+- **Hapus:** konfirmasi native, lalu kembali ke kamus.
+- **ID tidak valid:** "Istilah tidak ditemukan" dengan tombol "Kembali ke Kamus".
+
+## 8. Form Kamus (Modal)
+
+```text
++------------------------------------------+
+| Batal           Tambah Istilah    Simpan |
++------------------------------------------+
+| Istilah                                  |
+| Definisi                                 |
+| Kategori: [Istilah] [Gilingan] [Takaran] |
++------------------------------------------+
+```
+
+- **Validasi:** istilah dan definisi wajib.
+- **Batal dengan perubahan:** konfirmasi "Buang perubahan?".
+
+## 9. Motion
+
+- Item list masuk dengan fade/slide `220ms`, keluar `160ms`, dan layout transition `220ms`.
+- Kartu dan FAB mengecil sedikit saat ditekan.
+- `useReducedMotion` mematikan animasi list dan FAB.
+- Form memakai modal presentation dengan transisi native.

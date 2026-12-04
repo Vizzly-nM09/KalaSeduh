@@ -1,6 +1,6 @@
 # Project Architecture & Static Data Schema
 
-Dokumen ini mengatur struktur direktori, pola state lokal, dan struktur data statis untuk aplikasi **KalaSeduh**.
+Dokumen ini mengatur struktur direktori, penyimpanan lokal, pola state, dan struktur data untuk aplikasi **KalaSeduh**.
 
 ## 1. Tech Stack & Library Utama
 
@@ -8,8 +8,10 @@ Dokumen ini mengatur struktur direktori, pola state lokal, dan struktur data sta
 - **Navigasi:** Expo Router (file-based routing, bottom tab + native stack)
 - **Ikon:** `lucide-react-native` dengan `react-native-svg`
 - **Tipografi:** `expo-font` dengan `@expo-google-fonts/lora` dan `@expo-google-fonts/plus-jakarta-sans`
-- **Gambar:** Aset lokal di `assets/images/recipes/` dengan `require()`
-- **State:** `useState` dan `useMemo` lokal, tanpa backend
+- **Data lokal:** `@react-native-async-storage/async-storage`
+- **Foto:** `expo-image-picker` dan `expo-file-system`
+- **Motion:** `react-native-reanimated`
+- **State:** React Context di `src/providers/AppDataProvider.tsx`, tanpa backend
 
 ## 2. Struktur Folder Proyek
 
@@ -18,45 +20,46 @@ KalaSeduh/
 ├── assets/
 │   ├── brand/                 # Sumber mark SVG
 │   └── images/
-│       ├── recipes/           # Foto lokal minuman kopi
-│       ├── icon.png           # Ikon aplikasi
-│       ├── android-icon-*.png # Ikon adaptive Android
-│       ├── splash-icon.png    # Splash native
-│       └── favicon.png        # Favicon web
+│       ├── recipes/           # Foto seed dan placeholder
+│       ├── icon.png
+│       ├── android-icon-*.png
+│       ├── splash-icon.png
+│       └── favicon.png
 ├── src/
 │   ├── app/
-│   │   ├── _layout.tsx        # Root stack, font, splash, status bar
+│   │   ├── _layout.tsx        # Root stack, provider, splash, status bar
 │   │   ├── (tabs)/
 │   │   │   ├── _layout.tsx    # Bottom tab: Racikan & Kamus
-│   │   │   ├── index.tsx      # Halaman Racikan
-│   │   │   └── glossary.tsx   # Halaman Kamus
-│   │   └── recipe/
-│   │       └── [id].tsx       # Detail racikan
-│   ├── components/
-│   │   ├── index.ts           # Barrel export
-│   │   ├── SearchInput.tsx
-│   │   ├── CategoryPill.tsx
-│   │   ├── RecipeCard.tsx
-│   │   ├── IngredientRow.tsx
-│   │   ├── StepItem.tsx
-│   │   ├── GlossaryCard.tsx
-│   │   └── EmptyState.tsx
+│   │   │   ├── index.tsx      # Daftar racikan
+│   │   │   └── glossary.tsx   # Daftar kamus
+│   │   ├── recipe/
+│   │   │   ├── [id].tsx       # Detail racikan
+│   │   │   └── form.tsx       # Tambah/edit racikan (modal)
+│   │   └── glossary/
+│   │       ├── [id].tsx       # Detail istilah
+│   │       └── form.tsx       # Tambah/edit istilah (modal)
+│   ├── components/            # Komponen presentasional reusable
 │   ├── constants/
-│   │   └── theme.ts           # Token warna, tipografi, spacing, radius
+│   │   └── theme.ts
 │   ├── data/
-│   │   ├── recipes.ts         # Data statis racikan
-│   │   └── glossary.ts        # Data statis istilah dan takaran
+│   │   ├── recipes.ts         # Seed racikan
+│   │   ├── recipeImages.ts    # Peta imageKey dan placeholder
+│   │   └── glossary.ts        # Seed istilah
 │   ├── hooks/
 │   │   └── useResponsiveLayout.ts
+│   ├── lib/
+│   │   ├── createId.ts
+│   │   ├── recipeForm.ts
+│   │   └── glossaryForm.ts
+│   ├── providers/
+│   │   └── AppDataProvider.tsx
+│   ├── storage/
+│   │   ├── keys.ts
+│   │   ├── localStore.ts
+│   │   └── imageStorage.ts
 │   └── types/
-│       └── index.ts           # Tipe Recipe, Ingredient, GlossaryItem
+│       └── index.ts
 ├── docs/
-│   ├── ai_agent_rules_system_prompt.md
-│   ├── project_architecture_data_schema.md
-│   ├── design_system_ui_ux_blueprint.md
-│   ├── screen_layouts_wireframe_blueprint.md
-│   ├── development_roadmap_ai_instructions.md
-│   └── user_flow_flowchart_diagram.md
 ├── AGENTS.md
 ├── ASSETS.md
 ├── LICENSE
@@ -66,19 +69,26 @@ KalaSeduh/
 └── package.json
 ```
 
-## 3. Skema Data Statis (`src/types/index.ts`)
+## 3. Skema Data (`src/types/index.ts`)
 
-### A. Skema Racikan Kopi
+### A. Racikan Kopi
 
 ```typescript
-import type { ImageSourcePropType } from 'react-native';
-
 export type RecipeCategory =
   | 'Semua'
   | 'Espresso Based'
   | 'Manual Brew'
   | 'Kopi Susu'
   | 'Signature';
+
+export type RecipeCategoryValue = Exclude<RecipeCategory, 'Semua'>;
+
+export type RecipeImageKey =
+  | 'kopi-susu-gula-aren'
+  | 'v60-japanese-iced'
+  | 'iced-americano-long-black'
+  | 'spanish-iced-latte'
+  | 'orange-espresso-tonic';
 
 export interface Ingredient {
   name: string;
@@ -95,19 +105,22 @@ export interface RecipeSpecs {
 export interface Recipe {
   id: string;
   title: string;
-  category: Exclude<RecipeCategory, 'Semua'>;
+  category: RecipeCategoryValue;
   flavorNotes: string;
   description: string;
-  image: ImageSourcePropType;
   specs: RecipeSpecs;
   ingredients: Ingredient[];
   steps: string[];
+  imageKey?: RecipeImageKey;
+  imageUri?: string;
 }
+
+export type RecipeInput = Omit<Recipe, 'id'>;
 ```
 
-Field `temperature` dapat berisi suhu air seduh (contoh `92°C`) atau suhu sajian (contoh `Dingin`). Label UI memakai "Suhu" untuk kedua kasus.
+`imageKey` menunjuk foto seed. `imageUri` menunjuk foto pengguna di document directory. `getRecipeImage(recipe)` memilih `imageUri`, lalu `imageKey`, lalu placeholder.
 
-### B. Skema Kamus Kopi
+### B. Kamus Kopi
 
 ```typescript
 export type GlossaryCategory =
@@ -116,44 +129,50 @@ export type GlossaryCategory =
   | 'Ukuran Gilingan'
   | 'Konversi Takaran';
 
+export type GlossaryCategoryValue = Exclude<GlossaryCategory, 'Semua'>;
+
 export interface GlossaryItem {
   id: string;
   term: string;
-  category: Exclude<GlossaryCategory, 'Semua'>;
+  category: GlossaryCategoryValue;
   definition: string;
 }
+
+export type GlossaryInput = Omit<GlossaryItem, 'id'>;
 ```
 
-## 4. Logika Filtering & Pencarian
+## 4. Penyimpanan Lokal & CRUD
 
-Karena data bersifat statis dan berada di memori lokal:
+- Key AsyncStorage: `@kalaseduh/recipes/v1`, `@kalaseduh/glossary/v1`, dan `@kalaseduh/seed-version`.
+- Saat pertama dibuka, data seed ditulis ke AsyncStorage. Setelah itu semua item dapat diedit dan dihapus.
+- Menghapus semua item tidak memicu seed ulang karena key sudah berisi array kosong.
+- `AppDataProvider` menyediakan `recipes`, `glossary`, `isLoading`, `loadError`, `saveRecipe`, `deleteRecipe`, `saveGlossaryItem`, dan `deleteGlossaryItem`.
+- Mutasi menulis ke AsyncStorage terlebih dahulu, lalu memperbarui state React.
+- Foto pengguna disalin ke folder `recipe-images` di document directory. URI disimpan di JSON.
+- Menghapus atau mengganti foto lama dilakukan best-effort setelah penyimpanan berhasil.
+- Upload foto hanya tersedia di mobile. Di web, field foto disembunyikan dan teks tetap dapat dikelola.
+
+## 5. Logika Filtering & Pencarian
 
 - Gunakan `useState` untuk `searchQuery` dan `selectedCategory`.
-- Gunakan `useMemo` untuk menyaring array data secara instan tanpa tombol submit.
-- Cocokkan `selectedCategory === 'Semua'` atau `item.category === selectedCategory`.
-- Pada Racikan, cocokkan `title`, `flavorNotes`, dan nama bahan.
-- Pada Kamus, cocokkan `term` dan `definition`.
+- Gunakan `useMemo` untuk menyaring data dari provider.
+- Cocokkan kategori, lalu `title`, `flavorNotes`, `description`, dan nama bahan pada Racikan.
+- Cocokkan `term` dan `definition` pada Kamus.
 - Tampilkan `EmptyState` dengan tombol reset jika hasil kosong.
+- Bedakan empty state "belum ada data" dari "tidak ditemukan".
 
-## 5. Layout Responsif
+## 6. Layout Responsif
 
-`src/hooks/useResponsiveLayout.ts` menghitung:
+`src/hooks/useResponsiveLayout.ts` menghitung kolom, padding, lebar konten, lebar kartu, tinggi hero, dan ukuran judul berdasarkan `useWindowDimensions`.
 
-- `columns` 1, 2, atau 3 berdasarkan lebar layar.
-- `horizontalPadding`, `maxContentWidth`, dan `cardWidth`.
-- `isCompactPhone`, `isTabletOrMedium`, `isDesktop`, dan `isLandscapePhone`.
-- `heroHeight`, `pageTitleSize`, dan `pageTitleLineHeight`.
+## 7. Web Static Export
 
-Gunakan `useWindowDimensions` agar layout mengikuti rotasi dan split-screen.
+`app.json` memakai `web.output: "static"`. `src/app/recipe/[id].tsx` dan `src/app/glossary/[id].tsx` mengekspor `generateStaticParams` agar data seed memiliki halaman statis. Item yang dibuat saat runtime hanya ada di client; direct link ke item tersebut memerlukan SPA fallback di host.
 
-## 6. Web Static Export
+## 8. Batasan Arsitektur
 
-`app.json` memakai `web.output: "static"`. Route dinamis `src/app/recipe/[id].tsx` mengekspor `generateStaticParams` agar setiap racikan menghasilkan halaman statis sendiri saat `npx expo export --platform web`.
-
-## 7. Batasan Arsitektur
-
-- Tidak ada backend, database, REST API, autentikasi, atau penyimpanan pengguna.
+- Tidak ada backend, database server, REST API, autentikasi, atau sinkronisasi.
 - Tidak ada gambar remote.
-- Tidak ada state global; state pencarian dan filter cukup berada di masing-masing layar tab.
+- Data pengguna hanya berada di perangkat.
 - Semua warna dan ukuran visual berasal dari `src/constants/theme.ts`.
 - Lisensi aset dan atribusi berada di `ASSETS.md`, `LICENSE`, dan `NOTICE`.

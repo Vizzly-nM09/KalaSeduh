@@ -1,6 +1,6 @@
 # User Flow & Flowchart: KalaSeduh
 
-Dokumen ini memetakan alur navigasi dan interaksi pengguna pada aplikasi statis **KalaSeduh**.
+Dokumen ini memetakan alur navigasi dan CRUD lokal pada aplikasi **KalaSeduh**. Data disimpan di perangkat dan tidak dikirim ke server.
 
 ## 1. Diagram Flowchart (Mermaid)
 
@@ -11,7 +11,7 @@ flowchart TD
 
     Home --> Action{Pilih Aksi<br/>Pengguna?}
 
-    %% Cabang 1: Cari / Filter
+    %% Cari / filter
     Action -->|Cari / Filter| InputFilter[/Input Kata Kunci &<br/>Pilih Kategori/]
     InputFilter --> FilterFound{Hasil<br/>Ditemukan?}
     FilterFound -->|Ya| ShowFilter[Tampilkan Hasil Filter]
@@ -20,29 +20,50 @@ flowchart TD
     ShowFilter -->|Reset / Hapus Filter| Home
     ShowFilter -->|Klik Resep| Detail
 
-    %% Cabang 2: Lihat Detail Resep
-    Action -->|Klik Resep| Detail[Halaman Detail Racikan<br/>Takaran & Langkah Seduh]
-    Action -->|Deep Link| Detail
-    Detail --> BackToList{Kembali ke<br/>Daftar?}
-    BackToList -->|Ya| Home
-    BackToList -->|Tidak| Detail
-    Detail -->|ID tidak valid| NotFound[Racikan Tidak Ditemukan<br/>+ Kembali ke Daftar]
-    NotFound -->|Kembali| Home
+    %% Racikan
+    Action -->|Klik Resep| Detail[Halaman Detail Racikan]
+    Action -->|Tambah Racikan| RecipeForm[Form Racikan<br/>Tambah / Edit]
+    Detail --> DetailAction{Tindakan?}
+    DetailAction -->|Edit| RecipeForm
+    DetailAction -->|Hapus| DeleteRecipeConfirm{Hapus<br/>Racikan?}
+    DeleteRecipeConfirm -->|Ya| DeleteRecipe[Hapus dari Penyimpanan Lokal]
+    DeleteRecipe --> Home
+    DeleteRecipeConfirm -->|Batal| Detail
+    RecipeForm -->|Simpan| SaveRecipe[Simpan ke AsyncStorage]
+    SaveRecipe --> Home
+    RecipeForm -->|Batal| Home
+    Detail -->|Deep Link| Detail
+    Detail -->|ID tidak valid| NotFoundRecipe[Racikan Tidak Ditemukan<br/>+ Kembali ke Daftar]
+    NotFoundRecipe -->|Kembali| Home
 
-    %% Cabang 3: Kamus Kopi
+    %% Kamus
     Action -->|Pindah Tab| Glossary[Halaman Kamus Kopi<br/>Tab 2]
-    Glossary --> SearchTerm{Cari Istilah?}
-    SearchTerm -->|Tidak| Glossary
-    SearchTerm -->|Ya| InputTerm[/Input Istilah Kopi/]
+    Glossary --> GlossaryAction{Pilih Aksi<br/>Kamus?}
+    GlossaryAction -->|Tambah Istilah| GlossaryForm[Form Istilah<br/>Tambah / Edit]
+    GlossaryAction -->|Klik Istilah| GlossaryDetail[Halaman Detail Istilah]
+    GlossaryAction -->|Cari Istilah| InputTerm[/Input Istilah Kopi/]
     InputTerm --> TermFound{Istilah<br/>Ditemukan?}
     TermFound -->|Ya| ShowTerm[Tampilkan Penjelasan Istilah]
     TermFound -->|Tidak| EmptyTerm[Tampilan Kosong<br/>+ Tombol Reset]
     EmptyTerm -->|Reset Pencarian| Glossary
     ShowTerm -->|Reset Pencarian| Glossary
-    ShowTerm -->|Pindah Tab Home| Home
-    Glossary -->|Pindah Tab Home| Home
 
-    %% Aksi OS, bukan tombol in-app
+    GlossaryDetail --> GlossaryDetailAction{Tindakan?}
+    GlossaryDetailAction -->|Edit| GlossaryForm
+    GlossaryDetailAction -->|Hapus| DeleteGlossaryConfirm{Hapus<br/>Istilah?}
+    DeleteGlossaryConfirm -->|Ya| DeleteGlossary[Hapus dari Penyimpanan Lokal]
+    DeleteGlossary --> Glossary
+    DeleteGlossaryConfirm -->|Batal| GlossaryDetail
+    GlossaryForm -->|Simpan| SaveGlossary[Simpan ke AsyncStorage]
+    SaveGlossary --> Glossary
+    GlossaryForm -->|Batal| Glossary
+    GlossaryDetail -->|ID tidak valid| NotFoundGlossary[Istilah Tidak Ditemukan<br/>+ Kembali ke Kamus]
+    NotFoundGlossary -->|Kembali| Glossary
+
+    GlossaryAction -->|Pindah Tab Home| Home
+    GlossaryDetailAction -->|Pindah Tab Home| Home
+
+    %% Aksi OS
     Home -->|Tutup aplikasi dari OS| End([End: Aplikasi Ditutup])
 
     %% Styling Nuansa KalaSeduh
@@ -52,27 +73,28 @@ flowchart TD
     classDef io fill:#FAF7F2,stroke:#C86D3B,stroke-width:1.5px,color:#2C1E16;
 
     class Start,End terminator;
-    class Splash,Home,ShowFilter,Detail,Glossary,ShowTerm,EmptyFilter,EmptyTerm,NotFound process;
-    class Action,BackToList,SearchTerm,FilterFound,TermFound decision;
+    class Splash,Home,ShowFilter,Detail,RecipeForm,Glossary,ShowTerm,GlossaryDetail,GlossaryForm,EmptyFilter,EmptyTerm,NotFoundRecipe,NotFoundGlossary,DeleteRecipe,DeleteGlossary,SaveRecipe,SaveGlossary process;
+    class Action,DetailAction,DeleteRecipeConfirm,GlossaryAction,GlossaryDetailAction,DeleteGlossaryConfirm,FilterFound,TermFound decision;
     class InputFilter,InputTerm io;
 ```
 
 ## 2. Keterangan Simbol & Alur
 
-| Simbol | Representasi | Keterangan Alur di KalaSeduh |
+| Simbol | Representasi | Keterangan |
 | :--- | :--- | :--- |
-| **Kapsul (`([...])`)** | Terminator | Titik mulai saat aplikasi dibuka dan titik akhir saat aplikasi ditutup dari OS. |
-| **Persegi Panjang (`[...]`)** | Process / Screen | Layar yang ditampilkan (`Splash`, `Home`, `Detail`, `Kamus`, dan hasil pencarian). |
-| **Belah Ketupat (`{...}`)** | Decision | Titik percabangan interaksi pengguna. |
-| **Jajar Genjang (`[/.../]`)** | Input / Output | Aksi pengguna memasukkan kata kunci atau memilih kategori filter. |
+| **Kapsul (`([...])`)** | Terminator | Titik mulai dan akhir aplikasi. |
+| **Persegi Panjang (`[...]`)** | Process / Screen | Layar, form, atau aksi penyimpanan lokal. |
+| **Belah Ketupat (`{...}`)** | Decision | Percabangan aksi pengguna. |
+| **Jajar Genjang (`[/.../]`)** | Input / Output | Input pencarian atau kategori. |
 
 ## 3. Catatan Arsitektur Alur
 
-- **Poros navigasi tunggal:** Semua cabang fitur bermuara kembali ke **Halaman Utama (Daftar Racikan)** sehingga tidak ada jalan buntu di dalam aplikasi.
-- **Tanpa autentikasi:** Karena 100% statis dan read-only, splash langsung menuju halaman utama tanpa layar Login atau Register.
-- **Tombol kembali:** Dari halaman detail, pengguna kembali ke daftar. Jika detail dibuka lewat deep link atau refresh web, tombol kembali memakai fallback ke daftar karena tidak ada history.
-- **Empty state:** Pencarian atau filter yang tidak menemukan hasil menampilkan layar kosong dengan tombol reset di tab **Racikan** dan **Kamus**.
-- **State pencarian:** Saat kembali dari halaman detail, kata kunci dan kategori yang aktif tetap tersimpan karena layar tab tetap ter-mount.
-- **ID tidak valid:** Detail racikan menampilkan empty state dengan tombol "Kembali ke Daftar", bukan layar kosong tanpa aksi.
-- **Tutup aplikasi:** Aplikasi ditutup melalui OS, bukan melalui tombol di dalam UI.
-- **Styling diagram:** Palet `classDef` mengikuti design system KalaSeduh (`#2C1E16`, `#FAF7F2`, `#EFECE6`, `#C86D3B`).
+- **CRUD lokal:** Racikan dan istilah dapat ditambah, diedit, dan dihapus. Semua perubahan ditulis ke AsyncStorage.
+- **Seed data:** Data awal tersedia saat pertama dibuka. Setelah itu data dapat diedit atau dihapus dan tidak di-seed ulang.
+- **Foto:** Foto racikan opsional. Foto pengguna disimpan di document directory; jika tidak ada, tampilkan placeholder.
+- **Tanpa autentikasi:** Tidak ada Login/Register atau sinkronisasi.
+- **Tombol kembali:** Detail, form, dan not-found memakai fallback ke daftar/kamus jika tidak ada history (deep link atau refresh web).
+- **Empty state:** Pencarian kosong menampilkan reset; data kosong menampilkan aksi tambah.
+- **Konfirmasi hapus:** Hapus racikan dan istilah memakai dialog native.
+- **State pencarian:** Tetap tersimpan saat pengguna membuka detail atau berpindah tab.
+- **Web:** CRUD teks berjalan di client. Upload foto hanya tersedia di mobile. Direct link ke item buatan pengguna memerlukan SPA fallback.

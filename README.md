@@ -1,20 +1,21 @@
 # KalaSeduh
 
-Aplikasi mobile **100% statis dan offline** sebagai panduan racikan kopi dan kamus istilah kopi. Dibangun dengan **React Native**, **Expo SDK 57**, **Expo Router**, dan **TypeScript**.
+Aplikasi mobile **100% statis dan offline** sebagai panduan racikan kopi dan kamus istilah kopi. Data racikan dan istilah disimpan secara lokal di perangkat. Tidak ada backend, akun, atau sinkronisasi.
 
 ## Status
 
-Fase 1 sampai Fase 4 selesai. Fase 5 sudah diimplementasikan, tetapi uji perangkat fisik dan build rilis belum dilakukan.
-
-Aplikasi ini bersifat read-only. Tidak ada fitur tambah, edit, atau hapus racikan.
+Fase 1 sampai Fase 5 selesai. CRUD lokal, halaman detail kamus, dan foto racikan sudah diimplementasikan. Uji perangkat fisik dan build rilis belum dilakukan.
 
 ## Fitur
 
-- Daftar racikan kopi dengan pencarian real-time (nama, profil rasa, bahan) dan filter kategori.
-- Halaman detail berisi foto lokal, takaran, suhu, gilingan, bahan, dan langkah seduh.
-- Kamus kopi dengan pencarian real-time dan filter kategori istilah.
-- Empty state dengan tombol reset pada Racikan dan Kamus.
-- Deep link ke detail racikan dengan fallback kembali ke daftar.
+- Daftar racikan kopi dengan pencarian real-time dan filter kategori.
+- Tambah, edit, dan hapus racikan dengan judul, ringkasan, kategori, kopi, suhu, gilingan, takaran, profil rasa, bahan, langkah seduh, dan foto opsional.
+- Halaman detail racikan dengan aksi edit dan hapus.
+- Kamus kopi dengan pencarian real-time dan filter kategori.
+- Tambah, edit, dan hapus istilah, plus halaman detail istilah.
+- Foto racikan opsional dengan placeholder lokal.
+- Data lokal persisten dan tetap tersedia setelah aplikasi ditutup.
+- Empty state, loading state, dan penanganan data lokal yang gagal dimuat.
 
 ## Tech Stack
 
@@ -23,7 +24,9 @@ Aplikasi ini bersifat read-only. Tidak ada fitur tambah, edit, atau hapus racika
 - **Language:** TypeScript strict
 - **Icons:** lucide-react-native
 - **Typography:** Lora dan Plus Jakarta Sans
-- **Data:** Data statis lokal di `src/data/`
+- **Local data:** AsyncStorage
+- **Photos:** expo-image-picker dan expo-file-system
+- **Motion:** react-native-reanimated
 
 ## Menjalankan Aplikasi
 
@@ -33,6 +36,8 @@ npx expo start
 ```
 
 Buka aplikasi dengan **Expo Go** di perangkat fisik, atau tekan `a` / `w` untuk emulator Android / browser.
+
+Upload foto hanya tersedia di aplikasi mobile. Di web, field foto disembunyikan.
 
 ## Pengecekan
 
@@ -51,8 +56,11 @@ src/
   app/            Rute dan layout Expo Router
   components/     Komponen presentasional reusable
   constants/      Token tema
-  data/           Data statis racikan dan kamus
+  data/           Data seed racikan dan kamus
   hooks/          Hook layout responsif
+  lib/            Helper form, validasi, dan ID
+  providers/      Provider data lokal
+  storage/        AsyncStorage dan penyimpanan foto
   types/          Tipe TypeScript bersama
 assets/
   brand/          Sumber mark KalaSeduh
@@ -71,10 +79,10 @@ docs/             Dokumen produk, desain, arsitektur, dan roadmap
 
 ## Aset dan Lisensi
 
-Ikon, splash, dan favicon KalaSeduh dibuat khusus untuk proyek ini. Lima foto racikan dilisensikan untuk proyek ini dan tidak tercakup lisensi MIT. Lihat `ASSETS.md`.
+Ikon, splash, favicon, dan placeholder KalaSeduh dibuat khusus untuk proyek ini. Lima foto racikan dilisensikan untuk proyek ini dan tidak tercakup lisensi MIT. Lihat `ASSETS.md`.
 
 Kode proyek memakai lisensi MIT. Lihat `LICENSE` dan `NOTICE` untuk atribusi template Expo.
 
 ## Keamanan
 
-Aplikasi ini tidak memiliki backend, autentikasi, atau data pengguna. Temuan audit upstream yang masih terbuka didokumentasikan di `SECURITY.md`.
+Aplikasi tidak memiliki backend, autentikasi, atau transmisi data pengguna. Data racikan dan istilah disimpan lokal di perangkat, dan akses galeri hanya diminta saat pengguna memilih foto. Temuan audit upstream yang masih terbuka didokumentasikan di `SECURITY.md`.
