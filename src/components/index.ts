@@ -10,6 +10,8 @@ export { FormHeader } from './FormHeader';
 export type { FormHeaderProps } from './FormHeader';
 export { GlossaryCard } from './GlossaryCard';
 export type { GlossaryCardProps } from './GlossaryCard';
+export { GlossaryForm } from './GlossaryForm';
+export type { GlossaryFormProps } from './GlossaryForm';
 export { ImagePickerField } from './ImagePickerField';
 export type { ImagePickerFieldProps } from './ImagePickerField';
 export { IngredientEditor } from './IngredientEditor';
