@@ -35,7 +35,7 @@ export default function GlossaryDetailScreen() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !item) {
     return (
       <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
         <View style={styles.loadingContainer}>

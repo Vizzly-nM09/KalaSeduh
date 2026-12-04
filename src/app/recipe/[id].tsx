@@ -44,7 +44,7 @@ export default function RecipeDetailScreen() {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !recipe) {
     return (
       <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
         <View style={styles.loadingContainer}>
