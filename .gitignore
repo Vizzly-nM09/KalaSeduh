@@ -38,9 +38,6 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
-# tests
-coverage/
-
 # logs and editor folders
 *.log
 .idea/
