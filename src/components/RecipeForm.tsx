@@ -105,6 +105,8 @@ export function RecipeForm({
           'Aktifkan akses galeri untuk menambahkan foto.'
         );
       }
+    } catch {
+      Alert.alert('Gagal membuka galeri', 'Coba lagi.');
     } finally {
       setIsPicking(false);
     }

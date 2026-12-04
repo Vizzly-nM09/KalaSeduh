@@ -216,6 +216,18 @@ describe('RecipeForm', () => {
     expect(screen.queryByRole('button', { name: 'Ganti Foto' })).not.toBeOnTheScreen();
   });
 
+  test('shows an alert and clears picking when the picker rejects', async () => {
+    const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+    const onPickImage = jest.fn().mockRejectedValue(new Error('picker failed'));
+    await renderForm({ onPickImage });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pilih Foto' }));
+
+    expect(alertSpy).toHaveBeenCalledWith('Gagal membuka galeri', 'Coba lagi.');
+    expect(screen.queryByTestId('image-picker-spinner')).not.toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Pilih Foto' })).toBeEnabled();
+  });
+
   test('shows the rejected submit error', async () => {
     const onSubmit = jest.fn().mockRejectedValue(new Error('Gagal menyimpan racikan.'));
     await renderForm({ onSubmit });
