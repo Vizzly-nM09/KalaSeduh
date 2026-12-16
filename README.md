@@ -49,6 +49,16 @@ npx expo export --platform android
 npx expo export --platform web
 ```
 
+## Build dengan EAS
+
+```bash
+npx eas-cli login
+npx eas-cli init
+npx eas-cli build --platform android --profile preview
+```
+
+Profil build ada di `eas.json`. Profil `preview` menghasilkan APK internal. Profil `production` menghasilkan AAB untuk Play Store dan menaikkan version code secara remote. Untuk iOS, siapkan akun Apple Developer dan daftarkan perangkat lewat `npx eas-cli device:create` sebelum build internal.
+
 ## Struktur Proyek
 
 ```text
