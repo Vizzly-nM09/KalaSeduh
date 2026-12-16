@@ -1,15 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
 import type { GlossaryItem } from '@/types';
 
 export interface GlossaryCardProps {
   item: GlossaryItem;
+  onPress?: () => void;
 }
 
-export function GlossaryCard({ item }: GlossaryCardProps) {
-  return (
-    <View style={styles.card}>
+export function GlossaryCard({ item, onPress }: GlossaryCardProps) {
+  const content = (
+    <>
       <View style={styles.header}>
         <Text style={styles.term}>{item.term}</Text>
         <View style={styles.categoryBadge}>
@@ -17,7 +18,22 @@ export function GlossaryCard({ item }: GlossaryCardProps) {
         </View>
       </View>
       <Text style={styles.definition}>{item.definition}</Text>
-    </View>
+    </>
+  );
+
+  if (!onPress) {
+    return <View style={styles.card}>{content}</View>;
+  }
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${item.term}, kategori ${item.category}`}
+      style={({ pressed }) => [styles.card, pressed && styles.pressed]}
+    >
+      {content}
+    </Pressable>
   );
 }
 
@@ -30,6 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     padding: spacing.lg,
     gap: spacing.sm,
+    cursor: 'pointer',
   },
   header: {
     flexDirection: 'row',
@@ -62,5 +79,8 @@ const styles = StyleSheet.create({
     lineHeight: typography.body.lineHeight,
     color: colors.bodyText,
   },
+  pressed: {
+    opacity: 0.88,
+    transform: [{ scale: 0.985 }],
+  },
 });
-

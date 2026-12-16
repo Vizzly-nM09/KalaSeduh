@@ -1,11 +1,18 @@
-import type { ImageSourcePropType } from 'react-native';
-
 export type RecipeCategory =
   | 'Semua'
   | 'Espresso Based'
   | 'Manual Brew'
   | 'Kopi Susu'
   | 'Signature';
+
+export type RecipeCategoryValue = Exclude<RecipeCategory, 'Semua'>;
+
+export type RecipeImageKey =
+  | 'kopi-susu-gula-aren'
+  | 'v60-japanese-iced'
+  | 'iced-americano-long-black'
+  | 'spanish-iced-latte'
+  | 'orange-espresso-tonic';
 
 export interface Ingredient {
   name: string;
@@ -22,14 +29,17 @@ export interface RecipeSpecs {
 export interface Recipe {
   id: string;
   title: string;
-  category: Exclude<RecipeCategory, 'Semua'>;
+  category: RecipeCategoryValue;
   flavorNotes: string;
   description: string;
-  image: ImageSourcePropType;
   specs: RecipeSpecs;
   ingredients: Ingredient[];
   steps: string[];
+  imageKey?: RecipeImageKey;
+  imageUri?: string;
 }
+
+export type RecipeInput = Omit<Recipe, 'id'>;
 
 export type GlossaryCategory =
   | 'Semua'
@@ -37,10 +47,13 @@ export type GlossaryCategory =
   | 'Ukuran Gilingan'
   | 'Konversi Takaran';
 
+export type GlossaryCategoryValue = Exclude<GlossaryCategory, 'Semua'>;
+
 export interface GlossaryItem {
   id: string;
   term: string;
-  category: Exclude<GlossaryCategory, 'Semua'>;
+  category: GlossaryCategoryValue;
   definition: string;
 }
 
+export type GlossaryInput = Omit<GlossaryItem, 'id'>;

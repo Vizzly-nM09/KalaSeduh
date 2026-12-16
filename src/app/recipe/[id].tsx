@@ -1,13 +1,23 @@
 import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, Pencil, Trash2 } from 'lucide-react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyState, IngredientRow, StepItem } from '@/components';
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { getRecipeImage } from '@/data/recipeImages';
 import { RECIPES_DATA } from '@/data/recipes';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { confirmDestructive, showError } from '@/lib/dialogs';
+import { useAppData } from '@/providers/AppDataProvider';
 
 export function generateStaticParams(): { id: string }[] {
   return RECIPES_DATA.map((recipe) => ({ id: recipe.id }));
@@ -18,11 +28,12 @@ export default function RecipeDetailScreen() {
   const insets = useSafeAreaInsets();
   const { width, heroHeight, horizontalPadding, isCompactPhone } = useResponsiveLayout();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { recipes, isLoading, deleteRecipe } = useAppData();
 
   const isSplitDetail = width >= 960;
   const detailMaxWidth = isSplitDetail ? 1080 : width >= 640 ? 760 : 720;
 
-  const recipe = RECIPES_DATA.find((item) => item.id === id);
+  const recipe = recipes.find((item) => item.id === id);
 
   const handleBack = () => {
     // Deep links and web refreshes have no history, so fall back to the list.
@@ -32,6 +43,20 @@ export default function RecipeDetailScreen() {
       router.replace('/');
     }
   };
+
+  if (isLoading && !recipe) {
+    return (
+      <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator
+            color={colors.accentStrong}
+            accessibilityLabel="Memuat racikan"
+            accessibilityRole="progressbar"
+          />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!recipe) {
     return (
@@ -49,10 +74,31 @@ export default function RecipeDetailScreen() {
     );
   }
 
+  const handleDelete = async () => {
+    const confirmed = await confirmDestructive({
+      title: 'Hapus racikan?',
+      message: 'Tindakan ini tidak bisa dibatalkan.',
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteRecipe(recipe.id);
+      handleBack();
+    } catch (error) {
+      showError(
+        'Gagal menghapus',
+        error instanceof Error ? error.message : 'Coba lagi.'
+      );
+    }
+  };
+
   const heroBlock = (
     <View style={styles.heroContainer}>
       <Image
-        source={recipe.image}
+        source={getRecipeImage(recipe)}
         style={[
           styles.heroImage,
           { height: heroHeight },
@@ -76,6 +122,35 @@ export default function RecipeDetailScreen() {
       >
         <ArrowLeft color={colors.primary} size={20} strokeWidth={2.2} />
       </Pressable>
+
+      <View
+        style={[
+          styles.heroActions,
+          {
+            top: isSplitDetail ? spacing.lg : Math.max(insets.top + spacing.sm, spacing.xl),
+            right: isSplitDetail ? spacing.lg : horizontalPadding,
+          },
+        ]}
+      >
+        <Pressable
+          onPress={() =>
+            router.push({ pathname: '/recipe/form', params: { id: recipe.id } })
+          }
+          accessibilityRole="button"
+          accessibilityLabel="Edit racikan"
+          style={({ pressed }) => [styles.heroActionButton, pressed && styles.pressed]}
+        >
+          <Pencil color={colors.primary} size={18} strokeWidth={2} />
+        </Pressable>
+        <Pressable
+          onPress={handleDelete}
+          accessibilityRole="button"
+          accessibilityLabel="Hapus racikan"
+          style={({ pressed }) => [styles.heroActionButton, pressed && styles.pressed]}
+        >
+          <Trash2 color={colors.danger} size={18} strokeWidth={2} />
+        </Pressable>
+      </View>
     </View>
   );
 
@@ -113,15 +188,17 @@ export default function RecipeDetailScreen() {
           <Text style={styles.sectionTitle}>Takaran & Bahan</Text>
           <Text style={styles.volumeLabel}>Total {recipe.specs.totalVolume}</Text>
         </View>
-        <View style={styles.ingredientsCard}>
-          {recipe.ingredients.map((ingredient, index) => (
-            <IngredientRow
-              key={`${ingredient.name}-${index}`}
-              ingredient={ingredient}
-              isLast={index === recipe.ingredients.length - 1}
-            />
-          ))}
-        </View>
+        {recipe.ingredients.length > 0 ? (
+          <View style={styles.ingredientsCard}>
+            {recipe.ingredients.map((ingredient, index) => (
+              <IngredientRow
+                key={`${ingredient.name}-${index}`}
+                ingredient={ingredient}
+                isLast={index === recipe.ingredients.length - 1}
+              />
+            ))}
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.section}>
@@ -172,6 +249,11 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  loadingContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   scrollContent: {
     width: '100%',
     alignSelf: 'center',
@@ -206,6 +288,22 @@ const styles = StyleSheet.create({
   },
   backButton: {
     position: 'absolute',
+    width: 44,
+    height: 44,
+    borderRadius: radius.full,
+    backgroundColor: colors.floatingSurface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    cursor: 'pointer',
+  },
+  heroActions: {
+    position: 'absolute',
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  heroActionButton: {
     width: 44,
     height: 44,
     borderRadius: radius.full,

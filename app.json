@@ -29,6 +29,14 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 220
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "KalaSeduh membutuhkan akses foto untuk menambahkan gambar racikan.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

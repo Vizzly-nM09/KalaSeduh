@@ -2,9 +2,10 @@
 
 ## Brand assets
 
-The KalaSeduh mark, app icon, adaptive icon layers, splash image, and favicon
-are original assets created for this project. The source mark is
-`assets/brand/kalaseduh-mark.svg`.
+The KalaSeduh mark, app icon, adaptive icon layers, splash image, favicon, and
+recipe placeholder are original assets created for this project. The source
+mark is `assets/brand/kalaseduh-mark.svg`. The recipe placeholder is
+`assets/images/recipes/placeholder.png`.
 
 These brand assets are covered by the project MIT License.
 

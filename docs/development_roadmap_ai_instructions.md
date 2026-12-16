@@ -1,16 +1,16 @@
 # Development Roadmap & AI Agent Guidelines
 
-Panduan pengerjaan KalaSeduh di atas template Expo Router yang sudah ada. Lima fase di bawah ini menggantikan alur `create-expo-app` karena proyek sudah memiliki pondasi Expo SDK 57, TypeScript, dan Expo Router.
+Panduan pengerjaan KalaSeduh di atas template Expo Router yang sudah ada. Enam fase di bawah ini menggantikan alur `create-expo-app` karena proyek sudah memiliki pondasi Expo SDK 57, TypeScript, dan Expo Router.
 
-**Status saat ini:** Fase 1 sampai Fase 4 selesai. Fase 5 sudah diimplementasikan, tetapi uji perangkat fisik dan build rilis belum dilakukan.
+**Status saat ini:** Fase 1 sampai Fase 6 sudah diimplementasikan, termasuk CRUD lokal dan detail kamus. Uji perangkat fisik dan build rilis belum dilakukan.
 
 ---
 
 ## 1. Aturan Penting untuk AI Agent
 
 1. **100% Static & Offline:** Jangan menambahkan konfigurasi backend, Firebase, Supabase, REST API, atau layar Login/Register.
-2. **Read-only:** Aplikasi hanya menampilkan data. Tidak ada fitur tambah, edit, atau hapus racikan.
-3. **Jangan Hardcode Konten di UI:** Semua teks resep dan kamus kopi diambil dari `src/data/recipes.ts` dan `src/data/glossary.ts`.
+2. **CRUD Lokal:** Racikan dan istilah dapat ditambah, diedit, dan dihapus. Data disimpan di AsyncStorage; tidak ada backend atau sinkronisasi.
+3. **Jangan Hardcode Konten di UI:** Data seed diambil dari `src/data/recipes.ts` dan `src/data/glossary.ts`. Data pengguna dibaca lewat `src/providers/AppDataProvider.tsx` dan `src/storage/`.
 4. **Konsistensi Visual:** Selalu impor warna, tipografi, spacing, dan radius dari `src/constants/theme.ts` sesuai `docs/design_system_ui_ux_blueprint.md`.
 5. **Type Safety:** Gunakan TypeScript secara ketat berdasarkan `src/types/index.ts`. Hindari `any`.
 6. **Expo Router:** Semua navigasi memakai file-based routing di `src/app/`. Jangan menambahkan React Navigation manual atau `App.tsx`.
@@ -75,6 +75,18 @@ Panduan pengerjaan KalaSeduh di atas template Expo Router yang sudah ada. Lima f
 - [x] Verifikasi Android export dan web export.
 - [ ] Uji manual alur di Expo Go perangkat: Splash, cari/filter, buka detail, kembali, pindah tab, cari istilah, reset, empty state, deep link, dan ID tidak valid.
 
+### Fase 6: CRUD Lokal & Detail Kamus
+
+- [x] Tambahkan AsyncStorage, provider data lokal, dan seed sekali di awal.
+- [x] Tambahkan create, edit, dan delete racikan.
+- [x] Tambahkan create, edit, dan delete istilah.
+- [x] Tambahkan halaman detail kamus dengan aksi edit dan hapus.
+- [x] Tambahkan form racikan dan kamus dengan validasi inline.
+- [x] Tambahkan foto racikan opsional, pemilihan dari galeri, penyimpanan lokal, dan placeholder.
+- [x] Tambahkan FAB dan animasi list dengan reduced-motion support.
+- [x] Tambahkan empty state data kosong, loading state, dan banner error penyimpanan.
+- [ ] Uji manual CRUD, foto, persistensi, dan empty state di Expo Go.
+
 ---
 
 ## 3. Urutan Verifikasi Setiap Fase
@@ -95,9 +107,10 @@ npx expo export --platform web
 - [x] Tidak ada layar demo atau data demo yang tersisa.
 - [x] Tidak ada URL gambar remote.
 - [x] Tidak ada `any` yang tidak terdokumentasi.
-- [x] Semua teks resep dan istilah berasal dari `src/data/`.
+- [x] Data seed berasal dari `src/data/`; data pengguna dibaca lewat provider.
 - [x] Semua warna berasal dari `src/constants/theme.ts`.
 - [x] Alur di `docs/user_flow_flowchart_diagram.md` berjalan tanpa dead-end.
+- [x] CRUD racikan, CRUD istilah, detail kamus, foto opsional, dan placeholder tersedia.
 - [x] `npx expo lint`, `npx tsc --noEmit`, dan `npx expo-doctor` lolos.
 - [x] Android export dan web export lolos.
 - [ ] Uji perangkat fisik di Expo Go.
@@ -111,4 +124,4 @@ npx expo export --platform web
 - **Tidak ada React Navigation manual:** navigasi memakai file-based routing di `src/app/`.
 - **Data dipindahkan ke `src/data/`:** folder `data/` hanya menjadi materi awal untuk agen, lalu dihapus setelah migrasi.
 - **Gambar sepenuhnya lokal:** URL Unsplash diganti aset di `assets/images/recipes/` agar klaim 100% offline benar-benar terpenuhi.
-- **Web static export:** route dinamis `recipe/[id]` memakai `generateStaticParams` agar halaman detail tersedia saat deploy static.
+- **Web static export:** route dinamis `recipe/[id]` dan `glossary/[id]` memakai `generateStaticParams` agar data seed memiliki halaman detail saat deploy static. Item buatan pengguna hanya ada di client dan memerlukan SPA fallback untuk direct link.

@@ -14,6 +14,7 @@ export const colors = {
   border: '#E4DDD3',
   // The input border needs 3:1 against white to keep the control boundary visible.
   inputBorder: '#8A786C',
+  danger: '#A33A2A',
   floatingSurface: 'rgba(255, 255, 255, 0.88)',
 } as const;
 

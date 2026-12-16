@@ -2,6 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { getRecipeImage } from '@/data/recipeImages';
 import type { Recipe } from '@/types';
 
 export interface RecipeCardProps {
@@ -19,14 +20,16 @@ export function RecipeCard({ recipe, onPress, compact = false }: RecipeCardProps
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <Image
-        source={recipe.image}
+        source={getRecipeImage(recipe)}
         style={[styles.thumbnail, compact && styles.thumbnailCompact]}
         contentFit="cover"
         accessibilityLabel={`Foto ${recipe.title}`}
       />
       <View style={styles.content}>
         <Text style={styles.title}>{recipe.title}</Text>
-        <Text style={styles.flavorNotes}>{recipe.flavorNotes}</Text>
+        {recipe.flavorNotes.trim() ? (
+          <Text style={styles.flavorNotes}>{recipe.flavorNotes}</Text>
+        ) : null}
         <View style={styles.metaRow}>
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{recipe.specs.coffeeWeight}</Text>
@@ -99,6 +102,7 @@ const styles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.88,
+    transform: [{ scale: 0.985 }],
   },
 });
 

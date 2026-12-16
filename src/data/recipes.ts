@@ -1,11 +1,5 @@
 import type { Recipe, RecipeCategory } from '@/types';
 
-const KOPI_SUSU_GULA_AREN_IMAGE = require('../../assets/images/recipes/kopi-susu-gula-aren.jpg');
-const V60_JAPANESE_ICED_IMAGE = require('../../assets/images/recipes/v60-japanese-iced.jpg');
-const ICED_AMERICANO_IMAGE = require('../../assets/images/recipes/iced-americano-long-black.jpg');
-const SPANISH_ICED_LATTE_IMAGE = require('../../assets/images/recipes/spanish-iced-latte.jpg');
-const ORANGE_ESPRESSO_TONIC_IMAGE = require('../../assets/images/recipes/orange-espresso-tonic.jpg');
-
 export const RECIPE_CATEGORIES: RecipeCategory[] = [
   'Semua',
   'Espresso Based',
@@ -22,7 +16,7 @@ export const RECIPES_DATA: Recipe[] = [
     flavorNotes: 'Creamy, manis karamel aren, bold',
     description:
       'Racikan kopi susu harian dengan keseimbangan rasa espresso yang pekat, susu full cream yang gurih, dan aroma gula aren legit.',
-    image: KOPI_SUSU_GULA_AREN_IMAGE,
+    imageKey: 'kopi-susu-gula-aren',
     specs: {
       coffeeWeight: '18 gr',
       temperature: 'Dingin',
@@ -50,7 +44,7 @@ export const RECIPES_DATA: Recipe[] = [
     flavorNotes: 'Segar, fruity, floral, clean finish',
     description:
       'Metode seduh manual langsung di atas es batu untuk mengunci aroma floral dan keasaman segar dari biji kopi single origin Arabika.',
-    image: V60_JAPANESE_ICED_IMAGE,
+    imageKey: 'v60-japanese-iced',
     specs: {
       coffeeWeight: '15 gr',
       temperature: '92°C',
@@ -78,7 +72,7 @@ export const RECIPES_DATA: Recipe[] = [
     flavorNotes: 'Crisp, pahit bersih, aroma cokelat',
     description:
       'Minuman kopi hitam dingin tanpa gula dengan lapisan crema yang tetap terjaga karena espresso dituang di atas air dingin.',
-    image: ICED_AMERICANO_IMAGE,
+    imageKey: 'iced-americano-long-black',
     specs: {
       coffeeWeight: '18 gr',
       temperature: 'Dingin',
@@ -103,7 +97,7 @@ export const RECIPES_DATA: Recipe[] = [
     flavorNotes: 'Sweet, silky, milky, rich body',
     description:
       'Varian kopi susu ala Spanyol yang menggunakan campuran susu segar dan sedikit susu kental manis untuk tekstur yang lebih lembut.',
-    image: SPANISH_ICED_LATTE_IMAGE,
+    imageKey: 'spanish-iced-latte',
     specs: {
       coffeeWeight: '18 gr',
       temperature: 'Dingin',
@@ -129,7 +123,7 @@ export const RECIPES_DATA: Recipe[] = [
     flavorNotes: 'Citrusy, sparkling, segar, unik',
     description:
       'Perpaduan menyegarkan antara soda tonik, sari jeruk peras manis, dan sentuhan pahit aromatik dari espresso.',
-    image: ORANGE_ESPRESSO_TONIC_IMAGE,
+    imageKey: 'orange-espresso-tonic',
     specs: {
       coffeeWeight: '18 gr',
       temperature: 'Dingin',
