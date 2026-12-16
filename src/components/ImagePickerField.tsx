@@ -30,14 +30,12 @@ export function ImagePickerField({
       <Animated.View
         style={styles.previewFrame}
         entering={reducedMotion ? undefined : FadeIn.duration(200)}
-        testID="image-picker-preview-frame"
       >
         <Image
           source={image}
           style={styles.preview}
           contentFit="cover"
           accessibilityLabel="Pratinjau foto minuman"
-          testID="image-picker-preview"
         />
       </Animated.View>
       {isWeb ? (
@@ -59,11 +57,7 @@ export function ImagePickerField({
             ]}
           >
             {isPicking ? (
-              <ActivityIndicator
-                size="small"
-                color={colors.accentStrong}
-                testID="image-picker-spinner"
-              />
+              <ActivityIndicator size="small" color={colors.accentStrong} />
             ) : (
               <Text style={styles.buttonLabel}>
                 {hasCustomImage ? 'Ganti Foto' : 'Pilih Foto'}

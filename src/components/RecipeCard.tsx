@@ -24,7 +24,6 @@ export function RecipeCard({ recipe, onPress, compact = false }: RecipeCardProps
         style={[styles.thumbnail, compact && styles.thumbnailCompact]}
         contentFit="cover"
         accessibilityLabel={`Foto ${recipe.title}`}
-        testID="recipe-card-image"
       />
       <View style={styles.content}>
         <Text style={styles.title}>{recipe.title}</Text>

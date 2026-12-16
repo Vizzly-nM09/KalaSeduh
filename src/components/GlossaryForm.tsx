@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -14,6 +13,7 @@ import { CategoryPicker } from '@/components/CategoryPicker';
 import { FormField } from '@/components/FormField';
 import { FormHeader } from '@/components/FormHeader';
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { confirmDestructive } from '@/lib/dialogs';
 import { toGlossaryInput, validateGlossaryForm } from '@/lib/glossaryForm';
 import type { GlossaryFormErrors, GlossaryFormValues } from '@/lib/glossaryForm';
 import type { GlossaryCategoryValue } from '@/types';
@@ -58,28 +58,46 @@ export function GlossaryForm({
   const [values, setValues] = useState<GlossaryFormValues>(initialValues);
   const [errors, setErrors] = useState<GlossaryFormErrors>({});
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+  const [showValidationSummary, setShowValidationSummary] = useState(false);
+  const isSavingRef = useRef(false);
 
   const updateValues = (patch: Partial<GlossaryFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
+    setShowValidationSummary(false);
   };
 
   const handleSave = async () => {
+    if (isSavingRef.current) {
+      return;
+    }
+
     const nextErrors = validateGlossaryForm(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
+      setSubmitError(undefined);
+      setShowValidationSummary(true);
       return;
     }
 
+    setShowValidationSummary(false);
     setSubmitError(undefined);
+    isSavingRef.current = true;
+
     try {
       await onSubmit(toGlossaryInput(values));
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Gagal menyimpan istilah.');
+    } finally {
+      isSavingRef.current = false;
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (isSaving || isSavingRef.current) {
+      return;
+    }
+
     const isDirty = JSON.stringify(values) !== JSON.stringify(initialValues);
 
     if (!isDirty) {
@@ -87,10 +105,15 @@ export function GlossaryForm({
       return;
     }
 
-    Alert.alert('Buang perubahan?', 'Perubahan yang belum disimpan akan hilang.', [
-      { text: 'Batal', style: 'cancel' },
-      { text: 'Buang', style: 'destructive', onPress: onCancel },
-    ]);
+    const confirmed = await confirmDestructive({
+      title: 'Buang perubahan?',
+      message: 'Perubahan yang belum disimpan akan hilang.',
+      confirmLabel: 'Buang',
+    });
+
+    if (confirmed) {
+      onCancel();
+    }
   };
 
   return (
@@ -104,6 +127,17 @@ export function GlossaryForm({
         onSave={handleSave}
         isSaving={isSaving}
       />
+      {showValidationSummary || submitError ? (
+        <View
+          style={styles.banner}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          <Text style={styles.bannerText}>
+            {submitError ?? 'Periksa kembali isian yang ditandai.'}
+          </Text>
+        </View>
+      ) : null}
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -133,16 +167,6 @@ export function GlossaryForm({
             }
           />
         </Section>
-
-        {submitError ? (
-          <Text
-            style={styles.submitError}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="assertive"
-          >
-            {submitError}
-          </Text>
-        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -175,7 +199,16 @@ const styles = StyleSheet.create({
     lineHeight: typography.sectionHeader.lineHeight,
     color: colors.text,
   },
-  submitError: {
+  banner: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radius.md,
+  },
+  bannerText: {
     fontFamily: fontFamilies.bodyMedium,
     fontSize: typography.body.fontSize,
     lineHeight: typography.body.lineHeight,

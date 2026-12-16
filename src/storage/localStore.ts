@@ -5,6 +5,51 @@ import { RECIPES_DATA } from '@/data/recipes';
 import type { GlossaryItem, Recipe } from '@/types';
 import { SEED_VERSION, STORAGE_KEYS } from '@/storage/keys';
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function isRecipe(value: unknown): value is Recipe {
+  if (!isRecord(value) || !isRecord(value.specs)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.title === 'string' &&
+    typeof value.category === 'string' &&
+    typeof value.flavorNotes === 'string' &&
+    typeof value.description === 'string' &&
+    typeof value.specs.coffeeWeight === 'string' &&
+    typeof value.specs.temperature === 'string' &&
+    typeof value.specs.grindSize === 'string' &&
+    typeof value.specs.totalVolume === 'string' &&
+    Array.isArray(value.ingredients) &&
+    value.ingredients.every(
+      (ingredient) =>
+        isRecord(ingredient) &&
+        typeof ingredient.name === 'string' &&
+        typeof ingredient.amount === 'string'
+    ) &&
+    Array.isArray(value.steps) &&
+    value.steps.every((step) => typeof step === 'string') &&
+    (value.imageUri === undefined || typeof value.imageUri === 'string')
+  );
+}
+
+function isGlossaryItem(value: unknown): value is GlossaryItem {
+  if (!isRecord(value)) {
+    return false;
+  }
+
+  return (
+    typeof value.id === 'string' &&
+    typeof value.term === 'string' &&
+    typeof value.category === 'string' &&
+    typeof value.definition === 'string'
+  );
+}
+
 function cloneRecipe(recipe: Recipe): Recipe {
   return {
     ...recipe,
@@ -43,11 +88,11 @@ export async function loadRecipes(): Promise<Recipe[]> {
     throw new Error('Invalid recipe data');
   }
 
-  if (!Array.isArray(parsed)) {
+  if (!Array.isArray(parsed) || !parsed.every(isRecipe)) {
     throw new Error('Invalid recipe data');
   }
 
-  return parsed as Recipe[];
+  return parsed;
 }
 
 export async function loadGlossary(): Promise<GlossaryItem[]> {
@@ -67,9 +112,9 @@ export async function loadGlossary(): Promise<GlossaryItem[]> {
     throw new Error('Invalid glossary data');
   }
 
-  if (!Array.isArray(parsed)) {
+  if (!Array.isArray(parsed) || !parsed.every(isGlossaryItem)) {
     throw new Error('Invalid glossary data');
   }
 
-  return parsed as GlossaryItem[];
+  return parsed;
 }

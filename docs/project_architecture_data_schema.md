@@ -1,4 +1,4 @@
-# Project Architecture & Static Data Schema
+# Project Architecture & Local Data Schema
 
 Dokumen ini mengatur struktur direktori, penyimpanan lokal, pola state, dan struktur data untuk aplikasi **KalaSeduh**.
 

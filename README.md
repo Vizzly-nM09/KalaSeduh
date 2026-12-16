@@ -1,10 +1,10 @@
 # KalaSeduh
 
-Aplikasi mobile **100% statis dan offline** sebagai panduan racikan kopi dan kamus istilah kopi. Data racikan dan istilah disimpan secara lokal di perangkat. Tidak ada backend, akun, atau sinkronisasi.
+Aplikasi mobile **100% offline** sebagai panduan racikan kopi dan kamus istilah kopi. Data racikan dan istilah disimpan secara lokal di perangkat. Tidak ada backend, akun, atau sinkronisasi.
 
 ## Status
 
-Fase 1 sampai Fase 5 selesai. CRUD lokal, halaman detail kamus, dan foto racikan sudah diimplementasikan. Uji perangkat fisik dan build rilis belum dilakukan.
+Fase 1 sampai Fase 6 selesai. CRUD lokal, halaman detail kamus, dan foto racikan sudah diimplementasikan. Uji perangkat fisik dan build rilis belum dilakukan.
 
 ## Fitur
 

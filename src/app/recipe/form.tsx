@@ -68,7 +68,7 @@ export default function RecipeFormScreen() {
       await saveRecipe(next);
 
       if (recipe?.imageUri && recipe.imageUri !== next.imageUri) {
-        await deleteRecipeImage(recipe.imageUri).catch(() => {});
+        void deleteRecipeImage(recipe.imageUri).catch(() => {});
       }
 
       closeForm();

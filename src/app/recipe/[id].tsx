@@ -3,7 +3,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, Pencil, Trash2 } from 'lucide-react-native';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -17,6 +16,7 @@ import { colors, fontFamilies, radius, spacing, typography } from '@/constants/t
 import { getRecipeImage } from '@/data/recipeImages';
 import { RECIPES_DATA } from '@/data/recipes';
 import { useResponsiveLayout } from '@/hooks/useResponsiveLayout';
+import { confirmDestructive, showError } from '@/lib/dialogs';
 import { useAppData } from '@/providers/AppDataProvider';
 
 export function generateStaticParams(): { id: string }[] {
@@ -74,22 +74,25 @@ export default function RecipeDetailScreen() {
     );
   }
 
-  const handleDelete = () => {
-    Alert.alert('Hapus racikan?', 'Tindakan ini tidak bisa dibatalkan.', [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: 'Hapus',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteRecipe(recipe.id);
-            handleBack();
-          } catch {
-            Alert.alert('Gagal menghapus', 'Coba lagi.');
-          }
-        },
-      },
-    ]);
+  const handleDelete = async () => {
+    const confirmed = await confirmDestructive({
+      title: 'Hapus racikan?',
+      message: 'Tindakan ini tidak bisa dibatalkan.',
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteRecipe(recipe.id);
+      handleBack();
+    } catch (error) {
+      showError(
+        'Gagal menghapus',
+        error instanceof Error ? error.message : 'Coba lagi.'
+      );
+    }
   };
 
   const heroBlock = (

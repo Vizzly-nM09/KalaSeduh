@@ -2,6 +2,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type PropsWithChildren,
 } from 'react';
@@ -35,30 +36,38 @@ export function AppDataProvider({ children }: PropsWithChildren) {
   const [glossary, setGlossary] = useState<GlossaryItem[]>(() => [...GLOSSARY_DATA]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
+  const recipesLoadFailed = useRef(false);
+  const glossaryLoadFailed = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
-      try {
-        const [storedRecipes, storedGlossary] = await Promise.all([
-          loadRecipes(),
-          loadGlossary(),
-        ]);
+      const [recipeResult, glossaryResult] = await Promise.allSettled([
+        loadRecipes(),
+        loadGlossary(),
+      ]);
 
-        if (!cancelled) {
-          setRecipes(storedRecipes);
-          setGlossary(storedGlossary);
-        }
-      } catch {
-        if (!cancelled) {
-          setLoadError(true);
-        }
-      } finally {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
+      if (cancelled) {
+        return;
       }
+
+      if (recipeResult.status === 'fulfilled') {
+        setRecipes(recipeResult.value);
+      } else {
+        recipesLoadFailed.current = true;
+      }
+
+      if (glossaryResult.status === 'fulfilled') {
+        setGlossary(glossaryResult.value);
+      } else {
+        glossaryLoadFailed.current = true;
+      }
+
+      setLoadError(
+        recipeResult.status === 'rejected' || glossaryResult.status === 'rejected'
+      );
+      setIsLoading(false);
     }
 
     load();
@@ -69,6 +78,10 @@ export function AppDataProvider({ children }: PropsWithChildren) {
   }, []);
 
   async function saveRecipe(recipe: Recipe) {
+    if (recipesLoadFailed.current) {
+      throw new Error('Data racikan gagal dimuat. Mulai ulang aplikasi sebelum menyimpan.');
+    }
+
     const exists = recipes.some((item) => item.id === recipe.id);
     const next = exists
       ? recipes.map((item) => (item.id === recipe.id ? recipe : item))
@@ -79,6 +92,10 @@ export function AppDataProvider({ children }: PropsWithChildren) {
   }
 
   async function deleteRecipe(id: string) {
+    if (recipesLoadFailed.current) {
+      throw new Error('Data racikan gagal dimuat. Mulai ulang aplikasi sebelum menghapus.');
+    }
+
     const target = recipes.find((item) => item.id === id);
     const next = recipes.filter((item) => item.id !== id);
 
@@ -86,11 +103,15 @@ export function AppDataProvider({ children }: PropsWithChildren) {
     setRecipes(next);
 
     if (target?.imageUri) {
-      await deleteRecipeImage(target.imageUri).catch(() => {});
+      void deleteRecipeImage(target.imageUri).catch(() => {});
     }
   }
 
   async function saveGlossaryItem(item: GlossaryItem) {
+    if (glossaryLoadFailed.current) {
+      throw new Error('Data istilah gagal dimuat. Mulai ulang aplikasi sebelum menyimpan.');
+    }
+
     const exists = glossary.some((entry) => entry.id === item.id);
     const next = exists
       ? glossary.map((entry) => (entry.id === item.id ? item : entry))
@@ -101,6 +122,10 @@ export function AppDataProvider({ children }: PropsWithChildren) {
   }
 
   async function deleteGlossaryItem(id: string) {
+    if (glossaryLoadFailed.current) {
+      throw new Error('Data istilah gagal dimuat. Mulai ulang aplikasi sebelum menghapus.');
+    }
+
     const next = glossary.filter((entry) => entry.id !== id);
 
     await saveGlossary(next);

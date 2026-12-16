@@ -2,7 +2,6 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft, BookOpen, Pencil, Trash2 } from 'lucide-react-native';
 import {
   ActivityIndicator,
-  Alert,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components';
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
 import { GLOSSARY_DATA } from '@/data/glossary';
+import { confirmDestructive, showError } from '@/lib/dialogs';
 import { useAppData } from '@/providers/AppDataProvider';
 
 export function generateStaticParams(): { id: string }[] {
@@ -65,22 +65,25 @@ export default function GlossaryDetailScreen() {
     );
   }
 
-  const handleDelete = () => {
-    Alert.alert('Hapus istilah?', 'Tindakan ini tidak bisa dibatalkan.', [
-      { text: 'Batal', style: 'cancel' },
-      {
-        text: 'Hapus',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteGlossaryItem(item.id);
-            closeDetail();
-          } catch {
-            Alert.alert('Gagal menghapus', 'Coba lagi.');
-          }
-        },
-      },
-    ]);
+  const handleDelete = async () => {
+    const confirmed = await confirmDestructive({
+      title: 'Hapus istilah?',
+      message: 'Tindakan ini tidak bisa dibatalkan.',
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    try {
+      await deleteGlossaryItem(item.id);
+      closeDetail();
+    } catch (error) {
+      showError(
+        'Gagal menghapus',
+        error instanceof Error ? error.message : 'Coba lagi.'
+      );
+    }
   };
 
   return (

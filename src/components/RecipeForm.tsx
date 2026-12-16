@@ -1,7 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -17,6 +16,7 @@ import { FormHeader } from '@/components/FormHeader';
 import { ImagePickerField } from '@/components/ImagePickerField';
 import { IngredientEditor } from '@/components/IngredientEditor';
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import { confirmDestructive, showError, showMessage } from '@/lib/dialogs';
 import { validateRecipeForm } from '@/lib/recipeForm';
 import type { RecipeFormErrors, RecipeFormValues } from '@/lib/recipeForm';
 import type { PickImageResult } from '@/storage/imageStorage';
@@ -78,9 +78,12 @@ export function RecipeForm({
   const [removeImage, setRemoveImage] = useState(false);
   const [isPicking, setIsPicking] = useState(false);
   const [submitError, setSubmitError] = useState<string | undefined>(undefined);
+  const [showValidationSummary, setShowValidationSummary] = useState(false);
+  const isSavingRef = useRef(false);
 
   const updateValues = (patch: Partial<RecipeFormValues>) => {
     setValues((current) => ({ ...current, ...patch }));
+    setShowValidationSummary(false);
   };
 
   const previewImage: ImageSourcePropType = pendingImageUri
@@ -100,13 +103,13 @@ export function RecipeForm({
         setPendingImageUri(result.uri);
         setRemoveImage(false);
       } else if (result.status === 'denied') {
-        Alert.alert(
+        showMessage(
           'Izin foto diperlukan',
           'Aktifkan akses galeri untuk menambahkan foto.'
         );
       }
     } catch {
-      Alert.alert('Gagal membuka galeri', 'Coba lagi.');
+      showError('Gagal membuka galeri', 'Coba lagi.');
     } finally {
       setIsPicking(false);
     }
@@ -118,22 +121,37 @@ export function RecipeForm({
   };
 
   const handleSave = async () => {
+    if (isSavingRef.current) {
+      return;
+    }
+
     const nextErrors = validateRecipeForm(values);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
+      setSubmitError(undefined);
+      setShowValidationSummary(true);
       return;
     }
 
+    setShowValidationSummary(false);
     setSubmitError(undefined);
+    isSavingRef.current = true;
+
     try {
       await onSubmit(values, pendingImageUri, removeImage);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Gagal menyimpan racikan.');
+    } finally {
+      isSavingRef.current = false;
     }
   };
 
-  const handleCancel = () => {
+  const handleCancel = async () => {
+    if (isSaving || isSavingRef.current) {
+      return;
+    }
+
     const isDirty =
       JSON.stringify(values) !== JSON.stringify(initialValues) ||
       Boolean(pendingImageUri) ||
@@ -144,10 +162,15 @@ export function RecipeForm({
       return;
     }
 
-    Alert.alert('Buang perubahan?', 'Perubahan yang belum disimpan akan hilang.', [
-      { text: 'Batal', style: 'cancel' },
-      { text: 'Buang', style: 'destructive', onPress: onCancel },
-    ]);
+    const confirmed = await confirmDestructive({
+      title: 'Buang perubahan?',
+      message: 'Perubahan yang belum disimpan akan hilang.',
+      confirmLabel: 'Buang',
+    });
+
+    if (confirmed) {
+      onCancel();
+    }
   };
 
   return (
@@ -161,6 +184,17 @@ export function RecipeForm({
         onSave={handleSave}
         isSaving={isSaving}
       />
+      {showValidationSummary || submitError ? (
+        <View
+          style={styles.banner}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="assertive"
+        >
+          <Text style={styles.bannerText}>
+            {submitError ?? 'Periksa kembali isian yang ditandai.'}
+          </Text>
+        </View>
+      ) : null}
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={styles.content}
@@ -255,16 +289,6 @@ export function RecipeForm({
             error={errors.steps}
           />
         </Section>
-
-        {submitError ? (
-          <Text
-            style={styles.submitError}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="assertive"
-          >
-            {submitError}
-          </Text>
-        ) : null}
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -297,7 +321,16 @@ const styles = StyleSheet.create({
     lineHeight: typography.sectionHeader.lineHeight,
     color: colors.text,
   },
-  submitError: {
+  banner: {
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    padding: spacing.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.danger,
+    borderRadius: radius.md,
+  },
+  bannerText: {
     fontFamily: fontFamilies.bodyMedium,
     fontSize: typography.body.fontSize,
     lineHeight: typography.body.lineHeight,

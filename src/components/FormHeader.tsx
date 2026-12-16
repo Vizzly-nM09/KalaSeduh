@@ -21,9 +21,15 @@ export function FormHeader({
     <View style={styles.container}>
       <Pressable
         onPress={onCancel}
+        disabled={isSaving}
         accessibilityRole="button"
         accessibilityLabel="Batal"
-        style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+        accessibilityState={{ disabled: isSaving }}
+        style={({ pressed }) => [
+          styles.action,
+          pressed && !isSaving && styles.pressed,
+          isSaving && styles.disabled,
+        ]}
       >
         <Text style={styles.cancelText}>Batal</Text>
       </Pressable>
@@ -43,11 +49,7 @@ export function FormHeader({
         ]}
       >
         {isSaving ? (
-          <ActivityIndicator
-            size="small"
-            color={colors.accentStrong}
-            testID="form-header-spinner"
-          />
+          <ActivityIndicator size="small" color={colors.accentStrong} />
         ) : (
           <Text style={styles.saveText}>{saveLabel}</Text>
         )}

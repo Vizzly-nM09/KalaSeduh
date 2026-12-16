@@ -87,9 +87,14 @@ export default function RecipesScreen() {
         ]}
       >
         {loadError ? (
-          <View style={styles.errorBanner}>
+          <View
+            style={styles.errorBanner}
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+          >
             <Text style={styles.errorText}>
-              Data lokal tidak bisa dimuat. Menggunakan data bawaan.
+              Sebagian data lokal tidak bisa dimuat. Data yang gagal dimuat memakai data
+              bawaan dan tidak bisa diubah.
             </Text>
           </View>
         ) : null}

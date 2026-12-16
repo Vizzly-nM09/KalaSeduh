@@ -1,6 +1,6 @@
 # Design System & UI/UX Blueprint: Aplikasi Panduan Racikan Kopi
 
-Dokumen ini menjadi acuan visual, arsitektur tampilan, dan referensi komponen untuk aplikasi mobile statis **KalaSeduh**.
+Dokumen ini menjadi acuan visual, arsitektur tampilan, dan referensi komponen untuk aplikasi mobile offline **KalaSeduh**.
 
 ## 1. Konsep & Vibe Visual: "Warm Minimalist Coffee Journal"
 
