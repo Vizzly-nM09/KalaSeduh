@@ -1,3 +1,7 @@
+import type { ImageSourcePropType } from 'react-native';
+
+export type LocalImageSource = Exclude<ImageSourcePropType, readonly unknown[]>;
+
 export type RecipeCategory =
   | 'Semua'
   | 'Espresso Based'

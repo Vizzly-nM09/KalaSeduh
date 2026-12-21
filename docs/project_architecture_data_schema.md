@@ -4,7 +4,7 @@ Dokumen ini mengatur struktur direktori, penyimpanan lokal, pola state, dan stru
 
 ## 1. Tech Stack & Library Utama
 
-- **Framework:** React Native (Expo SDK 57, TypeScript strict)
+- **Framework:** React Native (Expo SDK 58, TypeScript strict)
 - **Navigasi:** Expo Router (file-based routing, bottom tab + native stack)
 - **Ikon:** `lucide-react-native` dengan `react-native-svg`
 - **Tipografi:** `expo-font` dengan `@expo-google-fonts/lora` dan `@expo-google-fonts/plus-jakarta-sans`

@@ -19,7 +19,7 @@ Fase 1 sampai Fase 6 selesai. CRUD lokal, halaman detail kamus, dan foto racikan
 
 ## Tech Stack
 
-- **Framework:** Expo SDK 57 dan React Native 0.86
+- **Framework:** Expo SDK 58 dan React Native 0.88
 - **Routing:** Expo Router (file-based routing)
 - **Language:** TypeScript strict
 - **Icons:** lucide-react-native

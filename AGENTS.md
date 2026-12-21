@@ -6,9 +6,9 @@ database, REST API, or network dependencies.
 
 ## Stack baseline
 
-- Expo SDK 57 (`expo` `~57.0.34`), React Native `0.86.3`, React `19.2.3`
+- Expo SDK 58 (`expo` `^58.1.4`), React Native `0.88.2`, React `19.3.0`
 - TypeScript `~6.0.3` with `strict: true`
-- Expo Router `~57.0.32` with typed routes and React Compiler
+- Expo Router `~58.1.1` with typed routes and React Compiler
 - npm with `package-lock.json`
 - Local data: AsyncStorage and image files in the app document directory
 - Path aliases: `@/*` maps to `./src/*`, `@/assets/*` maps to `./assets/*`
@@ -36,7 +36,7 @@ a task done.
   manually or `App.tsx`.
 - Seed recipe and glossary content lives in `src/data/recipes.ts` and
   `src/data/glossary.ts`. User content is read through
-  `src/providers/AppDataProvider.tsx` and persisted with `src/storage/`.
+  `src/providers/AppDataProvider.tsx` and persisted with `src/storage/`.￼￼
 - Import colors, typography, spacing, and radius from
   `src/constants/theme.ts`. Do not add raw hex values in screens or components.
 - Keep types and input contracts in `src/types/index.ts`. Use

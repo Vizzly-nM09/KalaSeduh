@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import type { ImageSourcePropType } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
 import { colors, fontFamilies, radius, spacing, typography } from '@/constants/theme';
+import type { LocalImageSource } from '@/types';
 
 export interface ImagePickerFieldProps {
-  image: ImageSourcePropType;
+  image: LocalImageSource;
   hasCustomImage: boolean;
   isPicking: boolean;
   error?: string;

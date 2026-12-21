@@ -1,8 +1,6 @@
-import type { ImageSourcePropType } from 'react-native';
+import type { LocalImageSource, Recipe, RecipeImageKey } from '@/types';
 
-import type { Recipe, RecipeImageKey } from '@/types';
-
-export const RECIPE_IMAGES: Record<RecipeImageKey, ImageSourcePropType> = {
+export const RECIPE_IMAGES: Record<RecipeImageKey, LocalImageSource> = {
   'kopi-susu-gula-aren': require('../../assets/images/recipes/kopi-susu-gula-aren.jpg'),
   'v60-japanese-iced': require('../../assets/images/recipes/v60-japanese-iced.jpg'),
   'iced-americano-long-black': require('../../assets/images/recipes/iced-americano-long-black.jpg'),
@@ -10,11 +8,11 @@ export const RECIPE_IMAGES: Record<RecipeImageKey, ImageSourcePropType> = {
   'orange-espresso-tonic': require('../../assets/images/recipes/orange-espresso-tonic.jpg'),
 };
 
-export const RECIPE_PLACEHOLDER: ImageSourcePropType = require('../../assets/images/recipes/placeholder.png');
+export const RECIPE_PLACEHOLDER: LocalImageSource = require('../../assets/images/recipes/placeholder.png');
 
 export function getRecipeImage(
   recipe: Pick<Recipe, 'imageKey' | 'imageUri'>
-): ImageSourcePropType {
+): LocalImageSource {
   if (recipe.imageUri) {
     return { uri: recipe.imageUri };
   }

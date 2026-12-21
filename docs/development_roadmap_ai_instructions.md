@@ -1,6 +1,6 @@
 # Development Roadmap & AI Agent Guidelines
 
-Panduan pengerjaan KalaSeduh di atas template Expo Router yang sudah ada. Enam fase di bawah ini menggantikan alur `create-expo-app` karena proyek sudah memiliki pondasi Expo SDK 57, TypeScript, dan Expo Router.
+Panduan pengerjaan KalaSeduh di atas template Expo Router yang sudah ada. Enam fase di bawah ini menggantikan alur `create-expo-app` karena proyek sudah memiliki pondasi Expo SDK 58, TypeScript, dan Expo Router.
 
 **Status saat ini:** Fase 1 sampai Fase 6 sudah diimplementasikan, termasuk CRUD lokal dan detail kamus. Uji perangkat fisik dan build rilis belum dilakukan.
 
@@ -120,7 +120,7 @@ npx expo export --platform web
 
 ## 5. Catatan Perbedaan dari Roadmap Lama
 
-- **Tidak ada `create-expo-app`:** proyek sudah memakai Expo SDK 57 dan Expo Router.
+- **Tidak ada `create-expo-app`:** proyek sudah memakai Expo SDK 58 dan Expo Router.
 - **Tidak ada React Navigation manual:** navigasi memakai file-based routing di `src/app/`.
 - **Data dipindahkan ke `src/data/`:** folder `data/` hanya menjadi materi awal untuk agen, lalu dihapus setelah migrasi.
 - **Gambar sepenuhnya lokal:** URL Unsplash diganti aset di `assets/images/recipes/` agar klaim 100% offline benar-benar terpenuhi.

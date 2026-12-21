@@ -8,7 +8,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import type { ImageSourcePropType } from 'react-native';
 
 import { CategoryPicker } from '@/components/CategoryPicker';
 import { FormField } from '@/components/FormField';
@@ -20,13 +19,13 @@ import { confirmDestructive, showError, showMessage } from '@/lib/dialogs';
 import { validateRecipeForm } from '@/lib/recipeForm';
 import type { RecipeFormErrors, RecipeFormValues } from '@/lib/recipeForm';
 import type { PickImageResult } from '@/storage/imageStorage';
-import type { RecipeCategoryValue } from '@/types';
+import type { LocalImageSource, RecipeCategoryValue } from '@/types';
 
 export interface RecipeFormProps {
   mode: 'create' | 'edit';
   initialValues: RecipeFormValues;
-  currentImage: ImageSourcePropType;
-  fallbackImage: ImageSourcePropType;
+  currentImage: LocalImageSource;
+  fallbackImage: LocalImageSource;
   hasCustomImage: boolean;
   isSaving: boolean;
   onCancel: () => void;
@@ -86,7 +85,7 @@ export function RecipeForm({
     setShowValidationSummary(false);
   };
 
-  const previewImage: ImageSourcePropType = pendingImageUri
+  const previewImage: LocalImageSource = pendingImageUri
     ? { uri: pendingImageUri }
     : removeImage
       ? fallbackImage
