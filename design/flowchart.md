@@ -77,7 +77,7 @@ flowchart TD
   classDef update fill:#FEF3C7,stroke:#B45309,color:#0F172A;
   classDef delete fill:#FEE2E2,stroke:#B91C1C,color:#0F172A;
 
-  class Home,Detail,SaveCreate,SaveEdit process;
+  class Home,Detail process;
   class Confirm decision;
   class CreateForm,SaveCreate create;
   class EditForm,SaveEdit update;
@@ -110,7 +110,7 @@ flowchart TD
   classDef update fill:#FEF3C7,stroke:#B45309,color:#0F172A;
   classDef delete fill:#FEE2E2,stroke:#B91C1C,color:#0F172A;
 
-  class Glossary,Detail,SaveCreate,SaveEdit process;
+  class Glossary,Detail process;
   class Confirm decision;
   class CreateForm,SaveCreate create;
   class EditForm,SaveEdit update;
