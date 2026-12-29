@@ -17,6 +17,16 @@ Fase 1 sampai Fase 6 selesai. CRUD lokal, halaman detail kamus, dan foto racikan
 - Data lokal persisten dan tetap tersedia setelah aplikasi ditutup.
 - Empty state, loading state, dan penanganan data lokal yang gagal dimuat.
 
+## Screenshot
+
+| Racikan | Detail Racikan | Kamus | Form Tambah Racikan |
+| --- | --- | --- | --- |
+| ![Racikan](screenshots/racikan.jpg) | ![Detail Racikan](screenshots/detail-racikan.jpg) | ![Kamus](screenshots/kamus.jpg) | ![Form Tambah Racikan](screenshots/form-racikan.jpg) |
+
+## Flowchart
+
+Flowchart Mermaid yang dirender langsung oleh GitHub ada di [design/flowchart.md](design/flowchart.md). Halaman ini menjadi acuan publik alur navigasi, CRUD racikan, dan CRUD istilah.
+
 ## Tech Stack
 
 - **Framework:** Expo SDK 58 dan React Native 0.88
@@ -75,11 +85,14 @@ src/
 assets/
   brand/          Sumber mark KalaSeduh
   images/         Ikon, splash, favicon, dan foto racikan
+design/           Flowchart Mermaid yang dirender GitHub
 docs/             Dokumen produk, desain, arsitektur, dan roadmap
+screenshots/      Tangkapan layar aplikasi untuk README
 ```
 
 ## Dokumentasi
 
+- [design/flowchart.md](design/flowchart.md)
 - `docs/ai_agent_rules_system_prompt.md`
 - `docs/project_architecture_data_schema.md`
 - `docs/design_system_ui_ux_blueprint.md`
